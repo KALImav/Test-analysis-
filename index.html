@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEET Test Analysis Pro</title>
+<style>
+  :root {
+    --bg: #000000;
+    --card: #09090b;
+    --card-2: #111114;
+    --border: #27272a;
+    --border-2: #3f3f46;
+    --text: #fafafa;
+    --muted: #a1a1aa;
+    --green: #10b981;
+    --green-bg: rgba(16,185,129,0.14);
+    --red: #f43f5e;
+    --red-bg: rgba(244,63,94,0.16);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.15);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,0.15);
+    --violet: #8b5cf6;
+    --violet-bg: rgba(139,92,246,0.18);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-size: 14px; line-height: 1.45;
+  }
+  button, input, select, textarea {
+    font-family: inherit; font-size: 13px; color: var(--text);
+  }
+  button { cursor: pointer; }
+  .app { max-width: 1280px; margin: 0 auto; padding: 14px 14px 60px; }
+
+  /* Header & Controls */
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; margin-bottom: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff;
+  }
+  .brand h1 { margin: 0; font-size: 16px; letter-spacing: -0.01em; }
+  .brand p { margin: 0; font-size: 11px; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .btn {
+    background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 11px; border-radius: 9px; font-weight: 500; transition: 0.15s;
+  }
+  .btn:hover { border-color: var(--border-2); background: #18181b; }
+  .btn-primary { background: #fafafa; color: #000; border-color: #fafafa; font-weight: 600; }
+  .btn-primary:hover { background: #e4e4e7; }
+  .btn-blue { background: var(--blue-bg); border-color: #2563eb; color: #93c5fd; }
+  .btn-violet { background: var(--violet-bg); border-color: #7c3aed; color: #c4b5fd; }
+  .btn-red { background: var(--red-bg); border-color: #e11d48; color: #fda4af; }
+  .btn-green { background: var(--green-bg); border-color: #059669; color: #6ee7b7; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
+
+  select, input[type="text"], input[type="date"], input[type="number"] {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 10px; border-radius: 8px; outline: none;
+  }
+  select:focus, input:focus { border-color: var(--blue); }
+
+  .testbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 10px 12px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 12px;
+  }
+  .testbar select { flex: 1; min-width: 220px; }
+
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+    border-bottom: 1px solid var(--border); padding-bottom: 10px;
+  }
+  .tab-btn {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    padding: 8px 13px; border-radius: 9px; font-weight: 600; font-size: 13px;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--card); }
+  .tab-btn.active { background: var(--blue-bg); border-color: #2563eb; color: #93c5fd; }
+  .tab-btn.extra.active { background: var(--violet-bg); border-color: #7c3aed; color: #c4b5fd; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--muted); margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 900px) {
+    .grid-4, .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .kpi {
+    background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  }
+  .kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi .val { font-size: 24px; font-weight: 800; margin-top: 2px; }
+  .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .c-green { color: var(--green); }
+  .c-red { color: var(--red); }
+  .c-amber { color: var(--amber); }
+  .c-blue { color: #60a5fa; }
+  .c-violet { color: #a78bfa; }
+
+  .progress { height: 7px; background: #18181b; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .progress > span { display: block; height: 100%; border-radius: 99px; }
+
+  /* OMR Grid */
+  .omr-controls {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card-2); color: var(--muted); font-size: 12px; font-weight: 600;
+  }
+  .pill.active { border-color: var(--blue); background: var(--blue-bg); color: #93c5fd; }
+  .pill.green.active { border-color: var(--green); background: var(--green-bg); color: #6ee7b7; }
+  .pill.red.active { border-color: var(--red); background: var(--red-bg); color: #fda4af; }
+  .pill.amber.active { border-color: var(--amber); background: var(--amber-bg); color: #fcd34d; }
+  .pill.violet.active { border-color: var(--violet); background: var(--violet-bg); color: #c4b5fd; }
+
+  .omr-quad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 850px) { .omr-quad-grid { grid-template-columns: 1fr; } }
+  .omr-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .omr-head { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: 700; font-size: 13px; }
+  .q-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px; }
+  @media (max-width: 480px) { .q-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .q-cell {
+    position: relative; aspect-ratio: 1 / 0.86; border-radius: 7px; border: 1px solid var(--border);
+    background: #111114; color: #d4d4d8; font-size: 12px; font-weight: 700;
+    display: grid; place-items: center; user-select: none;
+  }
+  .q-cell.correct { background: rgba(16,185,129,0.2); border-color: #059669; color: #a7f3d0; }
+  .q-cell.wrong { background: rgba(244,63,94,0.85); border-color: #fb7185; color: #fff; }
+  .q-cell.skipped { background: rgba(245,158,11,0.2); border-color: #d97706; color: #fde68a; }
+  .q-cell.selected { outline: 2px solid #fff; outline-offset: 1px; z-index: 2; }
+  .q-cell.dim { opacity: 0.22; }
+  .q-cell .badge {
+    position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; border-radius: 99px;
+    background: #7c3aed; color: #fff; font-size: 9px; display: grid; place-items: center; font-weight: 900;
+  }
+
+  /* Analysis Tab */
+  .picker-strip {
+    display: flex; gap: 6px; overflow-x: auto; padding: 6px 2px 10px;
+    scrollbar-width: thin;
+  }
+  .chip-q {
+    min-width: 44px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card-2); color: var(--muted); font-weight: 700; font-size: 12px; text-align: center;
+    flex-shrink: 0;
+  }
+  .chip-q.wrong { border-color: #e11d48; color: #fda4af; }
+  .chip-q.correct { border-color: #059669; color: #6ee7b7; }
+  .chip-q.skipped { border-color: #d97706; color: #fcd34d; }
+  .chip-q.active { background: #fafafa; color: #000; border-color: #fafafa; }
+
+  .sec-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    margin: 12px 0 6px;
+  }
+  .check-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chk {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: #d4d4d8; font-size: 12px; cursor: pointer; user-select: none;
+  }
+  .chk:hover { border-color: var(--border-2); }
+  .chk.on { background: var(--blue-bg); border-color: #3b82f6; color: #dbeafe; }
+  .chk.on-red { background: var(--red-bg); border-color: #f43f5e; color: #ffe4e6; }
+  .chk.on-amber { background: var(--amber-bg); border-color: #f59e0b; color: #fef3c7; }
+  .chk.on-violet { background: var(--violet-bg); border-color: #8b5cf6; color: #ede9fe; }
+  .chk.on-green { background: var(--green-bg); border-color: #10b981; color: #d1fae5; }
+  .chk .box {
+    width: 13px; height: 13px; border: 1.5px solid #52525b; border-radius: 3px;
+    display: grid; place-items: center; font-size: 10px; line-height: 1;
+  }
+  .chk.on .box, .chk.on-red .box, .chk.on-amber .box, .chk.on-violet .box, .chk.on-green .box {
+    background: currentColor; border-color: currentColor;
+  }
+  .chk .box::after { content: ""; }
+  .chk.on .box::after, .chk.on-red .box::after, .chk.on-amber .box::after, .chk.on-violet .box::after, .chk.on-green .box::after {
+    content: "✓"; color: #000; font-weight: 900;
+  }
+
+  .log-list { max-height: 620px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+  .log-item {
+    padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--card-2);
+    cursor: pointer;
+  }
+  .log-item:hover { border-color: var(--border-2); }
+  .log-item.active { border-color: #fff; }
+  .tag {
+    display: inline-block; padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 700;
+    margin-right: 4px; background: #18181b; color: #d4d4d8; border: 1px solid #27272a;
+  }
+  .tag-red { background: var(--red-bg); color: #fda4af; border-color: #9f1239; }
+  .tag-green { background: var(--green-bg); color: #6ee7b7; border-color: #065f46; }
+  .tag-amber { background: var(--amber-bg); color: #fcd34d; border-color: #92400e; }
+  .tag-violet { background: var(--violet-bg); color: #c4b5fd; border-color: #5b21b6; }
+
+  /* Bars & Tables */
+  .bar-row { margin-bottom: 8px; }
+  .bar-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
+  .bar-track { height: 9px; background: #18181b; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 8px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .scroll-x { overflow-x: auto; }
+
+  .habit-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--card-2); margin-bottom: 6px;
+    cursor: pointer;
+  }
+  .habit-item.done { opacity: 0.65; text-decoration: line-through; }
+
+  /* Heatmap */
+  .hm-cell { padding: 10px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 13px; border: 1px solid var(--border); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #fafafa; color: #000; padding: 9px 16px; border-radius: 99px;
+    font-weight: 700; font-size: 12px; display: none; z-index: 9999; box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+  }
+
+  /* Print Report (White A4 Academic Worksheet) */
+  #print-report { display: none; }
+  @media print {
+    body { background: #fff !important; color: #111 !important; font-size: 11px !important; }
+    .app, .toast { display: none !important; }
+    #print-report { display: block !important; width: 100%; background: #fff; color: #111; }
+    @page { size: A4; margin: 12mm; }
+    .p-head { border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; }
+    .p-head h1 { margin: 0; font-size: 18px; }
+    .p-head p { margin: 2px 0 0; font-size: 11px; color: #444; }
+    .p-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .p-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+    .p-box { border: 1px solid #bbb; padding: 7px 9px; border-radius: 4px; }
+    .p-box .pl { font-size: 9px; text-transform: uppercase; color: #555; }
+    .p-box .pv { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    .p-sec { font-size: 12px; font-weight: 700; text-transform: uppercase; border-bottom: 1px solid #888; padding-bottom: 3px; margin: 12px 0 6px; }
+    #print-report table { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 10px; }
+    #print-report th, #print-report td { border: 1px solid #bbb; padding: 4px 6px; color: #111; text-align: left; }
+    #print-report th { background: #f3f4f6 !important; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #print-report tr { break-inside: avoid; }
+    .p-check { display: inline-block; margin-right: 12px; margin-bottom: 3px; font-size: 10px; }
+  }
+</style>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body>
+
+<div class="app">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div>
+        <h1>NEET Test Analysis Pro</h1>
+        <p>Pure Black Tickbox UI &bull; Offline PWA &bull; A4 Print</p>
+      </div>
+    </div>
+    <div class="actions">
+      <select id="print-mode">
+        <option value="current">Print: Current Test</option>
+        <option value="all">Print: All Tests Summary</option>
+      </select>
+      <button class="btn btn-primary" onclick="printA4()">Print A4 Report</button>
+      <button class="btn btn-violet" onclick="loadSampleData()">Load Sample</button>
+      <button class="btn" onclick="exportCSV()">Export CSV</button>
+      <button class="btn" onclick="backupJSON()">Backup JSON</button>
+      <label class="btn" style="display:inline-block;">
+        Restore JSON
+        <input type="file" id="restore-file" accept=".json" style="display:none" onchange="restoreJSON(event)">
+      </label>
+    </div>
+  </div>
+
+  <!-- Multi-Test Bar -->
+  <div class="testbar">
+    <select id="test-select" onchange="switchTest(this.value)"></select>
+    <button class="btn btn-blue" onclick="createNewTest()">+ New Test</button>
+    <button class="btn btn-red" onclick="deleteCurrentTest()">Delete Test</button>
+  </div>
+
+  <!-- 5 Strictly Separated Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="overview" onclick="openTab('overview')">1. Overview &amp; KPIs</button>
+    <button class="tab-btn" data-tab="omr" onclick="openTab('omr')">2. 180 OMR Grid</button>
+    <button class="tab-btn" data-tab="analysis" onclick="openTab('analysis')">3. Question Analysis</button>
+    <button class="tab-btn" data-tab="analyser" onclick="openTab('analyser')">4. Simple Mistake Analyser</button>
+    <button class="tab-btn extra" data-tab="extra" onclick="openTab('extra')">5. Extra Analysis Tools</button>
+  </div>
+
+  <!-- TAB 1: OVERVIEW & KPIs -->
+  <div id="tab-overview" class="panel active">
+    <div class="card">
+      <div class="card-title">Test Details</div>
+      <div class="grid-4">
+        <div>
+          <label style="font-size:11px;color:var(--muted)">Test Name</label><br>
+          <input type="text" id="meta-name" style="width:100%;margin-top:3px" oninput="updateMeta('name', this.value)">
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--muted)">Date</label><br>
+          <input type="date" id="meta-date" style="width:100%;margin-top:3px" oninput="updateMeta('date', this.value)">
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--muted)">Time Taken (mins / 180)</label><br>
+          <input type="number" id="meta-time" min="0" max="220" style="width:100%;margin-top:3px" oninput="updateMeta('timeTaken', Number(this.value)||0)">
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--muted)">Target Score (/ 720)</label><br>
+          <input type="number" id="meta-target" min="0" max="720" style="width:100%;margin-top:3px" oninput="updateMeta('target', Number(this.value)||0)">
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:12px" id="kpi-row"></div>
+
+    <div class="grid-2">
+      <div class="card" id="box-attempt-status"></div>
+      <div class="card" id="box-rwa-status"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Subject-Wise Performance (out of 180 each)</div>
+      <div class="grid-4" id="subject-cards"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 180 OMR GRID -->
+  <div id="tab-omr" class="panel">
+    <div class="card">
+      <div class="omr-controls">
+        <div class="pill-group" id="omr-mode-pills">
+          <button class="pill active" onclick="setOmrMode('cycle', this)">Mode: Cycle (U→R→W→S)</button>
+          <button class="pill green" onclick="setOmrMode('correct', this)">Paint: Right (+4)</button>
+          <button class="pill red" onclick="setOmrMode('wrong', this)">Paint: Wrong (-1)</button>
+          <button class="pill amber" onclick="setOmrMode('skipped', this)">Paint: Skipped</button>
+          <button class="pill violet" onclick="setOmrMode('open', this)">Mode: Open in Analysis</button>
+        </div>
+        <div class="pill-group">
+          <button class="btn btn-sm btn-green" onclick="bulkFillRemainingRight()">Fill Unattempted → Right</button>
+          <button class="btn btn-sm btn-red" onclick="resetGrid()">Reset Grid</button>
+        </div>
+      </div>
+      <div class="pill-group" style="margin-bottom:10px" id="omr-filter-pills">
+        <button class="pill active" onclick="setOmrFilter('all', this)">All 180</button>
+        <button class="pill green" onclick="setOmrFilter('correct', this)">Right</button>
+        <button class="pill red" onclick="setOmrFilter('wrong', this)">Wrong</button>
+        <button class="pill amber" onclick="setOmrFilter('skipped', this)">Skipped</button>
+        <button class="pill" onclick="setOmrFilter('unattempted', this)">Unattempted</button>
+        <button class="pill violet" onclick="setOmrFilter('analysed', this)">Analysed ✓</button>
+      </div>
+      <div class="omr-quad-grid" id="omr-quads"></div>
+      <p style="margin:10px 0 0;font-size:11px;color:var(--muted)">Tip: Double-click any question number to jump straight into its Tickbox Analysis (Tab 3). Purple ✓ marks analysed questions.</p>
+    </div>
+  </div>
+
+  <!-- TAB 3: QUESTION ANALYSIS -->
+  <div id="tab-analysis" class="panel">
+    <div class="card" id="analysis-tracker-bar"></div>
+    <div class="card">
+      <div class="card-title">
+        <span>Question Picker Strip</span>
+        <div class="actions">
+          <select id="ana-filter" onchange="renderAnalysisTab()">
+            <option value="priority">Wrong &amp; Skipped</option>
+            <option value="wrong">Wrong Only</option>
+            <option value="skipped">Skipped Only</option>
+            <option value="pending">Pending Analysis</option>
+            <option value="analysed">Analysed Only</option>
+            <option value="all">All 180</option>
+          </select>
+          <button class="btn btn-sm" onclick="navQuestion(-1)">← Prev</button>
+          <button class="btn btn-sm" onclick="navQuestion(1)">Next →</button>
+          <button class="btn btn-sm btn-violet" onclick="nextPendingQuestion()">Next Pending →</button>
+        </div>
+      </div>
+      <div class="picker-strip" id="picker-strip"></div>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns: 1.55fr 1fr;">
+      <div class="card" id="active-analyser-card"></div>
+      <div class="card">
+        <div class="card-title">Analysed &amp; Pending Log</div>
+        <div class="log-list" id="analysis-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: SIMPLE MISTAKE ANALYSER -->
+  <div id="tab-analyser" class="panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Simple Mistake Analyser</span>
+        <div class="pill-group">
+          <button class="pill active" id="scope-current" onclick="setAnalyserScope('current')">Current Test</button>
+          <button class="pill" id="scope-all" onclick="setAnalyserScope('all')">All Tests Combined</button>
+        </div>
+      </div>
+      <div class="grid-3" id="analyser-top-kpis"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Top 3 Mistake Patterns &amp; Marks Impact</div>
+        <div id="top-patterns"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Personalized Improvement Plan</div>
+        <div id="improvement-plan"></div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">Mistake Reasons (Count)</div>
+        <div id="chart-reasons"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">By Question Type</div>
+        <div id="chart-qtypes"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Errors by Subject</div>
+        <div id="chart-subjects"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Exam-Day Rules Checklist</div>
+        <div id="habits-list"></div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <input type="text" id="new-habit" placeholder="Add your own exam rule..." style="flex:1">
+          <button class="btn btn-blue" onclick="addHabit()">Add</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Mistake Notebook Summary</div>
+        <div id="notebook-list" style="max-height:280px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: EXTRA ANALYSIS TOOLS (Strictly Separate) -->
+  <div id="tab-extra" class="panel">
+    <!-- Tool 1: Marks Gained Per Test Checker -->
+    <div class="card">
+      <div class="card-title">Tool 1 &bull; Marks Gained Per Test Checker</div>
+      <div class="grid-5" id="gain-kpis" style="margin-bottom:12px"></div>
+      <div id="gain-svg-chart" style="margin-bottom:12px"></div>
+      <div class="scroll-x" id="gain-table"></div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--muted)">Head-to-Head Test Comparator</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px">
+          <select id="cmp-a" onchange="renderExtraTab()"></select>
+          <span style="color:var(--muted)">vs</span>
+          <select id="cmp-b" onchange="renderExtraTab()"></select>
+        </div>
+        <div id="cmp-result"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Tool 2: What-If Score Simulator -->
+      <div class="card">
+        <div class="card-title">Tool 2 &bull; What-If Score Recovery Simulator</div>
+        <div id="whatif-tool"></div>
+      </div>
+
+      <!-- Tool 3: Guessing ROI Auditor -->
+      <div class="card">
+        <div class="card-title">Tool 3 &bull; Guessing ROI &amp; Negative Marking Auditor</div>
+        <div id="guess-tool"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Tool 4: Subject x Error Category Heatmap -->
+      <div class="card">
+        <div class="card-title">Tool 4 &bull; Subject &times; Error Category Heatmap</div>
+        <div class="scroll-x" id="heatmap-tool"></div>
+      </div>
+
+      <!-- Tool 5: 180-Min Pacing Planner -->
+      <div class="card">
+        <div class="card-title">Tool 5 &bull; 180-Min Exam Pacing Planner</div>
+        <div id="pacing-tool"></div>
+      </div>
+    </div>
+
+    <!-- Tool 6: 1-3-7-21 Spaced Revision Tracker -->
+    <div class="card">
+      <div class="card-title">Tool 6 &bull; 1-3-7-21 Spaced Revision Tracker (Mistake Notebook)</div>
+      <div class="scroll-x" id="spaced-tool"></div>
+    </div>
+  </div>
+</div>
+
+<!-- White A4 Print Report Container -->
+<div id="print-report"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== CONSTANTS =====================
+const STORAGE_KEY = 'neet_test_analysis_pro_v1';
+const SUBJECTS = [
+  { key: 'Physics', start: 1, end: 45, color: '#3b82f6' },
+  { key: 'Chemistry', start: 46, end: 90, color: '#f59e0b' },
+  { key: 'Botany', start: 91, end: 135, color: '#10b981' },
+  { key: 'Zoology', start: 136, end: 180, color: '#8b5cf6' }
+];
+
+const TIME_OPTS = ['< 30s (Rushed)', '30s-1m (Ideal)', '1-2m (Slow)', '2m+ (Stuck)', '0m (Skipped)'];
+const Q_TYPES = [
+  'Recall', 'Application', 'Analysis', 'Numerical / Calculation',
+  'Assertion-Reason', 'Statement-Based', 'Match the Following',
+  'Diagram / Graph-Based', 'NCERT Line-Based'
+];
+
+const REASON_GROUPS = [
+  {
+    name: 'Reading & Careless Traps',
+    cls: 'on-amber',
+    tag: 'Careless',
+    items: [
+      'Missed NOT / INCORRECT / EXCEPT',
+      'Misread Question / Value',
+      'Read Half Question / Rushed',
+      'Confused Similar Options',
+      'Overthought & Changed Right Answer'
+    ]
+  },
+  {
+    name: 'Calculation & OMR Slips',
+    cls: 'on-red',
+    tag: 'Slip',
+    items: [
+      'Silly Arithmetic / Calculation Error',
+      'Unit Conversion Error (cm/m, eV/J)',
+      'Sign Error (+ / -)',
+      'Formula Recall Slip',
+      'OMR Bubbling / Sequence Shift',
+      'Decimal / Power-of-10 Mistake'
+    ]
+  },
+  {
+    name: 'Concept, Memory & Subject Traps',
+    cls: 'on',
+    tag: 'Concept',
+    items: [
+      'Concept Not Clear',
+      'Forgot NCERT Line / Data / Example',
+      'Exception Ignored (Chem/Bio)',
+      'Diagram / Graph Misread',
+      'Out-of-Order Steps / Logic Gap',
+      'Didn\'t Remember Being Covered'
+    ]
+  },
+  {
+    name: 'Exam-Hall Strategy & Guessing',
+    cls: 'on-violet',
+    tag: 'Strategy',
+    items: [
+      'Blind / Wild Guess',
+      'Risky 50-50 Guess',
+      'Time Pressure / Panic',
+      'Ego Trap (Spent Too Long)',
+      'Skipped Easy Question Late'
+    ]
+  }
+];
+const ALL_REASONS = REASON_GROUPS.flatMap(g => g.items);
+const FIX_ACTIONS = [
+  'Re-read NCERT Lines', 'Revise Formula / Concept', 'Add to Mistake Notebook',
+  'Practice 20 Similar Questions', 'Underline Keywords (NOT/EXCEPT)',
+  'Skip Faster Next Time', 'Double-check Unit & Sign',
+  'Check OMR Every 10 Qs', 'Revise Exception Table'
+];
+
+const DEFAULT_HABITS = [
+  'Underline NOT, INCORRECT, EXCEPT, ONLY before solving',
+  'Check units (SI vs CGS) & signs before marking Physics numericals',
+  'Skip any question stuck beyond 90 seconds (return in Round 2)',
+  'Match OMR row number every 10 questions to prevent bubbling shifts',
+  'Do not change a first-instinct answer without spotting a clear error',
+  'Verify Bio Assertion-Reason statements independently before linking'
+];
+
+// ===================== STATE =====================
+let state = {
+  tests: [],
+  activeTestId: null,
+  habits: DEFAULT_HABITS.map((t, i) => ({ id: 'h' + i, text: t, done: false })),
+  pacing: { Physics: 55, Chemistry: 45, Botany: 35, Zoology: 35, Buffer: 10 },
+  ui: { omrMode: 'cycle', omrFilter: 'all', activeQ: 1, analyserScope: 'current', simCareless: 60, simConcept: 30, guessProb: 33 }
+};
+
+function getSubject(qNum) {
+  for (const s of SUBJECTS) if (qNum >= s.start && qNum <= s.end) return s.key;
+  return 'Physics';
+}
+
+function makeEmptyQuestions() {
+  const qs = {};
+  for (let i = 1; i <= 180; i++) {
+    qs[i] = { status: 'unattempted', time: '', qTypes: [], reasons: [], fixes: [], note: '', analysed: false, notebook: false, rev: [false, false, false, false] };
+  }
+  return qs;
+}
+
+function makeTest(name, date) {
+  return {
+    id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    name: name || 'NEET Mock #' + (state.tests.length + 1),
+    date: date || new Date().toISOString().slice(0, 10),
+    timeTaken: 175,
+    target: 650,
+    questions: makeEmptyQuestions()
+  };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.tests) && parsed.tests.length) {
+        state = Object.assign(state, parsed);
+        if (!state.tests.find(t => t.id === state.activeTestId)) state.activeTestId = state.tests[0].id;
+        return;
+      }
+    }
+  } catch (e) {}
+  const t = makeTest('NEET Full Mock #01', new Date().toISOString().slice(0, 10));
+  state.tests = [t];
+  state.activeTestId = t.id;
+  saveState();
+}
+
+function activeTest() {
+  return state.tests.find(t => t.id === state.activeTestId) || state.tests[0];
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { el.style.display = 'none'; }, 2200);
+}
+
+// ===================== METRICS =====================
+function calcMetrics(test) {
+  let correct = 0, wrong = 0, skipped = 0, unattempted = 0, analysed = 0, analysedWrong = 0, analysedRight = 0, analysedSkipped = 0;
+  const sub = {};
+  SUBJECTS.forEach(s => sub[s.key] = { correct: 0, wrong: 0, skipped: 0, unattempted: 0, score: 0, analysed: 0 });
+  for (let i = 1; i <= 180; i++) {
+    const q = test.questions[i];
+    const sk = getSubject(i);
+    if (q.status === 'correct') { correct++; sub[sk].correct++; }
+    else if (q.status === 'wrong') { wrong++; sub[sk].wrong++; }
+    else if (q.status === 'skipped') { skipped++; sub[sk].skipped++; }
+    else { unattempted++; sub[sk].unattempted++; }
+    if (q.analysed) {
+      analysed++; sub[sk].analysed++;
+      if (q.status === 'wrong') analysedWrong++;
+      else if (q.status === 'correct') analysedRight++;
+      else if (q.status === 'skipped') analysedSkipped++;
+    }
+  }
+  SUBJECTS.forEach(s => { sub[s.key].score = sub[s.key].correct * 4 - sub[s.key].wrong; });
+  const attempted = correct + wrong;
+  const score = correct * 4 - wrong;
+  const neg = wrong;
+  const accuracy = attempted ? (correct / attempted * 100) : 0;
+  const potential = score + wrong * 5;
+  const needAnalysis = wrong + skipped;
+  const pending = Math.max(0, needAnalysis - (analysedWrong + analysedSkipped));
+  const anaPct = needAnalysis ? Math.min(100, Math.round((analysedWrong + analysedSkipped) / needAnalysis * 100)) : 100;
+  return { correct, wrong, skipped, unattempted, attempted, score, neg, accuracy, potential, analysed, analysedWrong, analysedRight, analysedSkipped, needAnalysis, pending, anaPct, sub };
+}
+
+function getReasonGroup(reason) {
+  for (const g of REASON_GROUPS) if (g.items.includes(reason)) return g;
+  return REASON_GROUPS[0];
+}
+
+// ===================== NAVIGATION & TEST SWITCH =====================
+function openTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+  renderAll();
+}
+
+function switchTest(id) {
+  state.activeTestId = id;
+  saveState();
+  renderAll();
+}
+
+function createNewTest() {
+  const t = makeTest('NEET Mock #' + (state.tests.length + 1), new Date().toISOString().slice(0, 10));
+  state.tests.push(t);
+  state.activeTestId = t.id;
+  saveState();
+  renderAll();
+  toast('Created ' + t.name);
+}
+
+function deleteCurrentTest() {
+  if (state.tests.length <= 1) { toast('Keep at least one test.'); return; }
+  const t = activeTest();
+  if (!confirm('Delete "' + t.name + '"?')) return;
+  state.tests = state.tests.filter(x => x.id !== t.id);
+  state.activeTestId = state.tests[0].id;
+  saveState();
+  renderAll();
+  toast('Deleted test');
+}
+
+function updateMeta(field, val) {
+  activeTest()[field] = val;
+  saveState();
+  renderTestSelector();
+  if (field === 'target') renderOverview();
+}
+
+// ===================== SAMPLE DATA (4 Chronological Mocks) =====================
+function loadSampleData() {
+  if (!confirm('Load 4 realistic sample NEET mocks? (Replaces current test list)')) return;
+  const specs = [
+    { name: 'NEET Full Mock #01', date: '2026-11-16', time: 180, target: 650, wrong: [3,9,14,19,24,29,34,38,41,44,49,55,61,66,72,77,84,96,104,112,121,132,144,151,162,171], skipped: [12,27,36,43,58,69,80,88,109,129,148,167,175,179] },
+    { name: 'NEET Full Mock #02', date: '2026-11-30', time: 178, target: 650, wrong: [4,11,17,22,28,33,39,42,50,57,63,70,79,98,107,118,128,146,155,168], skipped: [15,31,40,65,75,86,120,134,159,173,178,180] },
+    { name: 'NEET Full Mock #03', date: '2026-12-14', time: 180, target: 650, wrong: [2,8,13,18,23,30,35,40,45,51,59,64,71,78,83,95,103,115,125,131,142,158], skipped: [20,37,62,74,89,110,126,150,165,174,177,179] },
+    { name: 'NEET Full Mock #04', date: '2026-12-28', time: 172, target: 650, wrong: [4,14,22,33,39,52,61,74,82,98,112,124,145,162,168], skipped: [19,38,41,77,86,133,157,176] }
+  ];
+  const sampleReasons = [
+    ['Missed NOT / INCORRECT / EXCEPT', 'Read Half Question / Rushed'],
+    ['Silly Arithmetic / Calculation Error', 'Sign Error (+ / -)'],
+    ['Unit Conversion Error (cm/m, eV/J)'],
+    ['Forgot NCERT Line / Data / Example'],
+    ['Concept Not Clear', 'Formula Recall Slip'],
+    ['OMR Bubbling / Sequence Shift'],
+    ['Risky 50-50 Guess', 'Overthought & Changed Right Answer'],
+    ['Ego Trap (Spent Too Long)', 'Time Pressure / Panic']
+  ];
+  const sampleTypes = [['Numerical / Calculation'], ['NCERT Line-Based'], ['Assertion-Reason'], ['Statement-Based'], ['Application'], ['Recall']];
+
+  state.tests = specs.map((sp, idx) => {
+    const t = makeTest(sp.name, sp.date);
+    t.timeTaken = sp.time; t.target = sp.target;
+    for (let i = 1; i <= 180; i++) {
+      if (sp.wrong.includes(i)) {
+        const rs = sampleReasons[(i + idx) % sampleReasons.length];
+        t.questions[i] = {
+          status: 'wrong', time: TIME_OPTS[(i + idx) % 4],
+          qTypes: sampleTypes[i % sampleTypes.length],
+          reasons: rs,
+          fixes: [FIX_ACTIONS[i % FIX_ACTIONS.length], FIX_ACTIONS[(i + 2) % FIX_ACTIONS.length]],
+          note: 'Review Q' + i + ' key step & NCERT line',
+          analysed: true, notebook: (i % 3 === 0), rev: [true, idx > 1, idx > 2, false]
+        };
+      } else if (sp.skipped.includes(i)) {
+        t.questions[i] = {
+          status: 'skipped', time: '0m (Skipped)',
+          qTypes: sampleTypes[(i + 1) % sampleTypes.length],
+          reasons: ['Ego Trap (Spent Too Long)'],
+          fixes: ['Skip Faster Next Time'],
+          note: 'Timed out on round 1',
+          analysed: idx >= 2, notebook: false, rev: [false, false, false, false]
+        };
+      } else {
+        t.questions[i].status = 'correct';
+      }
+    }
+    return t;
+  });
+  state.activeTestId = state.tests[state.tests.length - 1].id;
+  saveState();
+  renderAll();
+  toast('Loaded 4 sample NEET mocks');
+}
+
+// ===================== RENDER ALL =====================
+function renderTestSelector() {
+  const sel = document.getElementById('test-select');
+  sel.innerHTML = state.tests.map(t => {
+    const m = calcMetrics(t);
+    return `<option value="${t.id}" ${t.id === state.activeTestId ? 'selected' : ''}>${t.name} (${t.date}) — ${m.score}/720</option>`;
+  }).join('');
+}
+
+function renderAll() {
+  renderTestSelector();
+  renderOverview();
+  renderOMR();
+  renderAnalysisTab();
+  renderAnalyserTab();
+  renderExtraTab();
+}
+
+// ===================== TAB 1: OVERVIEW =====================
+function renderOverview() {
+  const t = activeTest();
+  const m = calcMetrics(t);
+  document.getElementById('meta-name').value = t.name;
+  document.getElementById('meta-date').value = t.date;
+  document.getElementById('meta-time').value = t.timeTaken;
+  document.getElementById('meta-target').value = t.target;
+
+  const gap = m.score - t.target;
+  document.getElementById('kpi-row').innerHTML = `
+    <div class="kpi"><div class="lbl">Total Score</div><div class="val ${m.score >= t.target ? 'c-green' : 'c-blue'}">${m.score} <span style="font-size:13px;color:var(--muted)">/ 720</span></div><div class="sub">${gap >= 0 ? '+' + gap + ' above target' : gap + ' from target (' + t.target + ')'}</div></div>
+    <div class="kpi"><div class="lbl">Accuracy</div><div class="val c-green">${m.accuracy.toFixed(1)}%</div><div class="sub">${m.correct} right out of ${m.attempted} attempted</div></div>
+    <div class="kpi"><div class="lbl">Negative Marks</div><div class="val c-red">-${m.neg}</div><div class="sub">Total lost (incl. missed +4): -${m.wrong * 5}</div></div>
+    <div class="kpi"><div class="lbl">Potential Score</div><div class="val c-violet">${m.potential}</div><div class="sub">If all wrong Qs were right</div></div>
+  `;
+
+  document.getElementById('box-attempt-status').innerHTML = `
+    <div class="card-title"><span>Box A &bull; Attempt Status Breakdown</span><button class="btn btn-sm" onclick="openTab('omr')">Open OMR Grid →</button></div>
+    <div class="grid-3">
+      <div class="kpi"><div class="lbl">Attempted</div><div class="val c-blue">${m.attempted}</div><div class="sub">${(m.attempted/180*100).toFixed(1)}% of 180</div></div>
+      <div class="kpi"><div class="lbl">Unattempted</div><div class="val">${m.unattempted}</div><div class="sub">${(m.unattempted/180*100).toFixed(1)}% of 180</div></div>
+      <div class="kpi"><div class="lbl">Skipped (0m)</div><div class="val c-amber">${m.skipped}</div><div class="sub">${(m.skipped/180*100).toFixed(1)}% of 180</div></div>
+    </div>
+  `;
+
+  document.getElementById('box-rwa-status').innerHTML = `
+    <div class="card-title"><span>Box B &bull; Right, Wrong &amp; Analysed</span><button class="btn btn-sm btn-violet" onclick="openTab('analysis')">Open Analysis →</button></div>
+    <div class="grid-4">
+      <div class="kpi"><div class="lbl">Right (+4)</div><div class="val c-green">${m.correct}</div><div class="sub">+${m.correct*4} marks</div></div>
+      <div class="kpi"><div class="lbl">Wrong (-1)</div><div class="val c-red">${m.wrong}</div><div class="sub">-${m.wrong} marks</div></div>
+      <div class="kpi"><div class="lbl">Analysed</div><div class="val c-violet">${m.analysed}</div><div class="sub">W:${m.analysedWrong} R:${m.analysedRight} S:${m.analysedSkipped}</div></div>
+      <div class="kpi"><div class="lbl">Pending</div><div class="val c-amber">${m.pending}</div><div class="sub">${m.anaPct}% done</div></div>
+    </div>
+    <div class="progress"><span style="width:${m.anaPct}%;background:var(--violet)"></span></div>
+  `;
+
+  document.getElementById('subject-cards').innerHTML = SUBJECTS.map(s => {
+    const d = m.sub[s.key];
+    const att = d.correct + d.wrong;
+    const acc = att ? (d.correct / att * 100).toFixed(1) : '0.0';
+    const pct = Math.max(0, Math.min(100, d.score / 180 * 100));
+    return `
+      <div class="kpi">
+        <div class="lbl" style="color:${s.color}">${s.key} (Q${s.start}–Q${s.end})</div>
+        <div class="val">${d.score} <span style="font-size:12px;color:var(--muted)">/ 180</span></div>
+        <div class="sub">R:${d.correct} &bull; W:${d.wrong} &bull; S:${d.skipped} &bull; Acc:${acc}%</div>
+        <div class="progress"><span style="width:${pct}%;background:${s.color}"></span></div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===================== TAB 2: OMR GRID =====================
+function setOmrMode(mode, el) {
+  state.ui.omrMode = mode;
+  document.querySelectorAll('#omr-mode-pills .pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+function setOmrFilter(f, el) {
+  state.ui.omrFilter = f;
+  document.querySelectorAll('#omr-filter-pills .pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderOMR();
+}
+function clickOMR(qNum) {
+  const t = activeTest();
+  const q = t.questions[qNum];
+  const mode = state.ui.omrMode;
+  if (mode === 'open') {
+    state.ui.activeQ = qNum;
+    saveState();
+    openTab('analysis');
+    return;
+  }
+  if (mode === 'cycle') {
+    const order = ['unattempted', 'correct', 'wrong', 'skipped'];
+    q.status = order[(order.indexOf(q.status) + 1) % order.length];
+  } else {
+    q.status = (q.status === mode) ? 'unattempted' : mode;
+  }
+  saveState();
+  renderAll();
+}
+function dblClickOMR(qNum) {
+  state.ui.activeQ = qNum;
+  saveState();
+  openTab('analysis');
+}
+function bulkFillRemainingRight() {
+  const t = activeTest();
+  let c = 0;
+  for (let i = 1; i <= 180; i++) if (t.questions[i].status === 'unattempted') { t.questions[i].status = 'correct'; c++; }
+  saveState(); renderAll(); toast('Marked ' + c + ' unattempted Qs as Right (+4)');
+}
+function resetGrid() {
+  if (!confirm('Reset all 180 answers in this test to Unattempted?')) return;
+  activeTest().questions = makeEmptyQuestions();
+  saveState(); renderAll(); toast('Grid reset');
+}
+function renderOMR() {
+  const t = activeTest();
+  const m = calcMetrics(t);
+  const f = state.ui.omrFilter;
+  document.getElementById('omr-quads').innerHTML = SUBJECTS.map(s => {
+    let cells = '';
+    for (let i = s.start; i <= s.end; i++) {
+      const q = t.questions[i];
+      let dim = false;
+      if (f === 'correct' && q.status !== 'correct') dim = true;
+      if (f === 'wrong' && q.status !== 'wrong') dim = true;
+      if (f === 'skipped' && q.status !== 'skipped') dim = true;
+      if (f === 'unattempted' && q.status !== 'unattempted') dim = true;
+      if (f === 'analysed' && !q.analysed) dim = true;
+      const cls = ['q-cell', q.status !== 'unattempted' ? q.status : '', i === state.ui.activeQ ? 'selected' : '', dim ? 'dim' : ''].join(' ');
+      cells += `<div class="${cls}" onclick="clickOMR(${i})" ondblclick="dblClickOMR(${i})">${i}${q.analysed ? '<span class="badge">✓</span>' : ''}</div>`;
+    }
+    return `
+      <div class="omr-box">
+        <div class="omr-head"><span style="color:${s.color}">${s.key} (Q${s.start}–Q${s.end})</span><span>${m.sub[s.key].score}/180</span></div>
+        <div class="q-grid">${cells}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===================== TAB 3: QUESTION ANALYSIS =====================
+function getFilteredQuestions() {
+  const t = activeTest();
+  const f = document.getElementById('ana-filter').value;
+  const list = [];
+  for (let i = 1; i <= 180; i++) {
+    const q = t.questions[i];
+    if (f === 'priority' && (q.status === 'wrong' || q.status === 'skipped')) list.push(i);
+    else if (f === 'wrong' && q.status === 'wrong') list.push(i);
+    else if (f === 'skipped' && q.status === 'skipped') list.push(i);
+    else if (f === 'pending' && (q.status === 'wrong' || q.status === 'skipped') && !q.analysed) list.push(i);
+    else if (f === 'analysed' && q.analysed) list.push(i);
+    else if (f === 'all') list.push(i);
+  }
+  return list;
+}
+
+function selectQuestion(qNum) {
+  state.ui.activeQ = qNum;
+  saveState();
+  renderAnalysisTab();
+}
+function navQuestion(dir) {
+  const list = getFilteredQuestions();
+  if (!list.length) return;
+  const idx = list.indexOf(state.ui.activeQ);
+  const next = idx === -1 ? list[0] : list[(idx + dir + list.length) % list.length];
+  selectQuestion(next);
+}
+function nextPendingQuestion() {
+  const t = activeTest();
+  for (let i = 1; i <= 180; i++) {
+    const q = t.questions[i];
+    if ((q.status === 'wrong' || q.status === 'skipped') && !q.analysed) { selectQuestion(i); return; }
+  }
+  toast('All wrong & skipped questions are analysed!');
+}
+function setQField(qNum, field, val) {
+  const q = activeTest().questions[qNum];
+  q[field] = val;
+  if (field !== 'analysed' && field !== 'note' && field !== 'notebook') q.analysed = true;
+  saveState();
+  renderAll();
+}
+function toggleQArray(qNum, field, val) {
+  const q = activeTest().questions[qNum];
+  const idx = q[field].indexOf(val);
+  if (idx >= 0) q[field].splice(idx, 1); else q[field].push(val);
+  q.analysed = true;
+  saveState();
+  renderAll();
+}
+
+function renderAnalysisTab() {
+  const t = activeTest();
+  const m = calcMetrics(t);
+  document.getElementById('analysis-tracker-bar').innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px">
+        <span>Right: <strong class="c-green">${m.correct}</strong></span>
+        <span>Wrong: <strong class="c-red">${m.wrong}</strong></span>
+        <span>Skipped: <strong class="c-amber">${m.skipped}</strong></span>
+        <span>Analysed: <strong class="c-violet">${m.analysed}</strong></span>
+        <span>Pending: <strong class="c-amber">${m.pending}</strong></span>
+      </div>
+      <div style="min-width:180px;flex:1;max-width:260px">
+        <div style="font-size:11px;color:var(--muted);text-align:right">Analysis Completion: ${m.anaPct}%</div>
+        <div class="progress" style="margin-top:3px"><span style="width:${m.anaPct}%;background:var(--violet)"></span></div>
+      </div>
+    </div>
+  `;
+
+  const list = getFilteredQuestions();
+  document.getElementById('picker-strip').innerHTML = list.length
+    ? list.map(i => {
+        const q = t.questions[i];
+        return `<div class="chip-q ${q.status} ${i === state.ui.activeQ ? 'active' : ''}" onclick="selectQuestion(${i})">Q${i}${q.analysed ? ' ✓' : ''}</div>`;
+      }).join('')
+    : '<span style="color:var(--muted);font-size:12px">No questions match this filter.</span>';
+
+  const qNum = state.ui.activeQ;
+  const q = t.questions[qNum];
+  const sub = getSubject(qNum);
+
+  const reasonHtml = REASON_GROUPS.map(g => `
+    <div class="sec-label" style="margin-top:8px;color:var(--muted)">${g.name}</div>
+    <div class="check-wrap">
+      ${g.items.map(r => {
+        const on = q.reasons.includes(r);
+        return `<div class="chk ${on ? g.cls : ''}" onclick="toggleQArray(${qNum}, 'reasons', '${r.replace(/'/g, "\\'")}')"><span class="box"></span>${r}</div>`;
+      }).join('')}
+    </div>
+  `).join('');
+
+  document.getElementById('active-analyser-card').innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--border);padding-bottom:10px">
+      <div>
+        <h3 style="margin:0;font-size:18px">Question #${qNum} <span class="tag">${sub}</span></h3>
+        <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">
+          <button class="pill green ${q.status==='correct'?'active':''}" onclick="setQField(${qNum},'status','correct')">Right (+4)</button>
+          <button class="pill red ${q.status==='wrong'?'active':''}" onclick="setQField(${qNum},'status','wrong')">Wrong (-1)</button>
+          <button class="pill amber ${q.status==='skipped'?'active':''}" onclick="setQField(${qNum},'status','skipped')">Skipped</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <div class="chk ${q.notebook ? 'on-amber' : ''}" onclick="setQField(${qNum}, 'notebook', ${!q.notebook})"><span class="box"></span>Mistake Notebook</div>
+        <div class="chk ${q.analysed ? 'on-violet' : ''}" onclick="setQField(${qNum}, 'analysed', ${!q.analysed})"><span class="box"></span>Mark Analysed</div>
+      </div>
+    </div>
+
+    <div class="sec-label c-blue">Time Spent</div>
+    <div class="check-wrap">
+      ${TIME_OPTS.map(o => `<div class="chk ${q.time===o?'on':''}" onclick="setQField(${qNum},'time','${o}')"><span class="box"></span>${o}</div>`).join('')}
+    </div>
+
+    <div class="sec-label c-violet">Type of Question</div>
+    <div class="check-wrap">
+      ${Q_TYPES.map(o => `<div class="chk ${q.qTypes.includes(o)?'on-violet':''}" onclick="toggleQArray(${qNum},'qTypes','${o}')"><span class="box"></span>${o}</div>`).join('')}
+    </div>
+
+    <div class="sec-label c-amber">Why Did You Answer Wrong / Skip / Review? (22 Traps)</div>
+    ${reasonHtml}
+
+    <div class="sec-label c-green">Fix Action / What To Do Next</div>
+    <div class="check-wrap">
+      ${FIX_ACTIONS.map(o => `<div class="chk ${q.fixes.includes(o)?'on-green':''}" onclick="toggleQArray(${qNum},'fixes','${o}')"><span class="box"></span>${o}</div>`).join('')}
+    </div>
+
+    <div class="sec-label" style="color:var(--muted)">Optional One-Line Note / Correct Answer Keyword</div>
+    <input type="text" style="width:100%" value="${(q.note||'').replace(/"/g,'&quot;')}" placeholder="Quick keyword or formula note..." oninput="setQField(${qNum},'note',this.value)">
+  `;
+
+  document.getElementById('analysis-log').innerHTML = list.length
+    ? list.slice(0, 60).map(i => {
+        const x = t.questions[i];
+        const stTag = x.status === 'wrong' ? 'tag-red' : x.status === 'correct' ? 'tag-green' : 'tag-amber';
+        return `
+          <div class="log-item ${i === qNum ? 'active' : ''}" onclick="selectQuestion(${i})">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>Q${i} <span class="tag">${getSubject(i)}</span><span class="tag ${stTag}">${x.status.toUpperCase()}</span></strong>
+              ${x.analysed ? '<span class="tag tag-violet">✓ Analysed</span>' : '<span class="tag">Pending</span>'}
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">${x.reasons.length ? x.reasons.join(' • ') : 'No mistake checkboxes selected yet'}</div>
+            ${x.note ? `<div style="font-size:11px;color:#d4d4d8;margin-top:2px">Note: ${x.note}</div>` : ''}
+          </div>
+        `;
+      }).join('')
+    : '<p style="color:var(--muted);font-size:12px">No items to display.</p>';
+}
+
+// ===================== TAB 4: SIMPLE MISTAKE ANALYSER =====================
+function setAnalyserScope(sc) {
+  state.ui.analyserScope = sc;
+  document.getElementById('scope-current').classList.toggle('active', sc === 'current');
+  document.getElementById('scope-all').classList.toggle('active', sc === 'all');
+  renderAnalyserTab();
+}
+function toggleHabit(id) {
+  const h = state.habits.find(x => x.id === id);
+  if (h) { h.done = !h.done; saveState(); renderAnalyserTab(); }
+}
+function addHabit() {
+  const inp = document.getElementById('new-habit');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  state.habits.push({ id: 'h' + Date.now(), text: txt, done: false });
+  inp.value = ''; saveState(); renderAnalyserTab();
+}
+
+function renderAnalyserTab() {
+  const scopeTests = state.ui.analyserScope === 'all' ? state.tests : [activeTest()];
+  const reasonCnt = {}, typeCnt = {}, subCnt = { Physics: 0, Chemistry: 0, Botany: 0, Zoology: 0 };
+  let totalWrong = 0, preventable = 0, nbItems = [];
+  scopeTests.forEach(t => {
+    for (let i = 1; i <= 180; i++) {
+      const q = t.questions[i];
+      if (q.notebook) nbItems.push({ test: t.name, qNum: i, sub: getSubject(i), note: q.note, reasons: q.reasons });
+      if (q.status === 'wrong') {
+        totalWrong++;
+        subCnt[getSubject(i)]++;
+        let isPrev = false;
+        q.reasons.forEach(r => {
+          reasonCnt[r] = (reasonCnt[r] || 0) + 1;
+          const g = getReasonGroup(r).tag;
+          if (g === 'Careless' || g === 'Slip') isPrev = true;
+        });
+        if (isPrev) preventable++;
+      }
+      if (q.status === 'wrong' || q.status === 'skipped') {
+        q.qTypes.forEach(ty => typeCnt[ty] = (typeCnt[ty] || 0) + 1);
+      }
+    }
+  });
+
+  const sortedReasons = Object.entries(reasonCnt).sort((a, b) => b[1] - a[1]);
+  const topReason = sortedReasons[0] ? sortedReasons[0][0] : 'None logged yet';
+  document.getElementById('analyser-top-kpis').innerHTML = `
+    <div class="kpi"><div class="lbl">Preventable Marks Lost</div><div class="val c-red">-${preventable * 5}</div><div class="sub">${preventable} careless/slip Qs (&times;5 mark swing)</div></div>
+    <div class="kpi"><div class="lbl">Top Mistake Pattern</div><div class="val c-amber" style="font-size:15px">${topReason}</div><div class="sub">${sortedReasons[0] ? sortedReasons[0][1] + ' occurrences' : 'Tick reasons in Tab 3'}</div></div>
+    <div class="kpi"><div class="lbl">Wrong Questions Scanned</div><div class="val c-blue">${totalWrong}</div><div class="sub">Across ${scopeTests.length} test(s)</div></div>
+  `;
+
+  document.getElementById('top-patterns').innerHTML = sortedReasons.slice(0, 3).map((e, i) => `
+    <div class="kpi" style="margin-bottom:8px">
+      <div class="lbl">#${i+1} Pattern &bull; ${getReasonGroup(e[0]).tag}</div>
+      <div style="font-weight:700;margin:2px 0">${e[0]}</div>
+      <div class="sub">${e[1]} wrong questions &bull; Potential recovery: <strong class="c-green">+${e[1]*5} marks</strong></div>
+    </div>
+  `).join('') || '<p style="color:var(--muted)">Log wrong questions in Tab 3 to see your top patterns.</p>';
+
+  const plan = [];
+  if (sortedReasons.length) {
+    sortedReasons.slice(0, 3).forEach(e => {
+      const g = getReasonGroup(e[0]).tag;
+      if (g === 'Careless') plan.push('Slow down final 5 seconds per question and physically underline negative words (NOT/EXCEPT/INCORRECT).');
+      else if (g === 'Slip') plan.push('Write units and signs explicitly on rough sheet before computing, and sync OMR every 10 questions.');
+      else if (g === 'Concept') plan.push('Block 45 minutes daily for weak NCERT lines, exception tables, and targeted 20-question drills.');
+      else plan.push('Use a strict 90-second skip rule in Round 1 and avoid unverified 50-50 guesses.');
+    });
+  } else {
+    plan.push('Complete Tab 3 tickbox analysis for your wrong and skipped questions to generate a tailored improvement plan.');
+  }
+  document.getElementById('improvement-plan').innerHTML = plan.map((p, i) => `<div style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:7px;background:var(--card-2)"><strong>Step ${i+1}:</strong> ${p}</div>`).join('');
+
+  const renderBars = (obj, color) => {
+    const arr = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+    const max = Math.max(1, ...arr.map(x => x[1]));
+    return arr.length ? arr.slice(0, 8).map(([k, v]) => `
+      <div class="bar-row">
+        <div class="bar-top"><span>${k}</span><strong>${v}</strong></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(v/max*100).toFixed(0)}%;background:${color}"></div></div>
+      </div>
+    `).join('') : '<p style="color:var(--muted);font-size:12px">No data yet.</p>';
+  };
+  document.getElementById('chart-reasons').innerHTML = renderBars(reasonCnt, '#f43f5e');
+  document.getElementById('chart-qtypes').innerHTML = renderBars(typeCnt, '#8b5cf6');
+  document.getElementById('chart-subjects').innerHTML = renderBars(subCnt, '#3b82f6');
+
+  document.getElementById('habits-list').innerHTML = state.habits.map(h => `
+    <div class="habit-item ${h.done?'done':''}" onclick="toggleHabit('${h.id}')">
+      <span>${h.done ? '☑' : '☐'}</span><span>${h.text}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('notebook-list').innerHTML = nbItems.length
+    ? nbItems.map(n => `<div style="padding:6px 8px;border-bottom:1px solid var(--border);font-size:12px"><strong>${n.test} &bull; Q${n.qNum} (${n.sub})</strong><div style="color:var(--muted)">${n.note || n.reasons.join(', ') || 'Flagged for revision'}</div></div>`).join('')
+    : '<p style="color:var(--muted);font-size:12px">Tick "Mistake Notebook" on any question in Tab 3 to list it here.</p>';
+}
+
+// ===================== TAB 5: EXTRA ANALYSIS TOOLS =====================
+function toggleSpacedRev(testId, qNum, idx) {
+  const t = state.tests.find(x => x.id === testId);
+  if (!t) return;
+  t.questions[qNum].rev[idx] = !t.questions[qNum].rev[idx];
+  saveState();
+  renderExtraTab();
+}
+function updatePacing(sub, val) {
+  state.pacing[sub] = Number(val) || 0;
+  saveState();
+  renderExtraTab();
+}
+
+function renderExtraTab() {
+  const sorted = [...state.tests].sort((a, b) => a.date.localeCompare(b.date));
+  const scores = sorted.map(t => ({ t, m: calcMetrics(t) }));
+  const deltas = scores.map((x, i) => i === 0 ? 0 : x.m.score - scores[i-1].m.score);
+  const latestDelta = deltas.length > 1 ? deltas[deltas.length - 1] : 0;
+  const totalNet = scores.length > 1 ? (scores[scores.length - 1].m.score - scores[0].m.score) : 0;
+  const avgGain = scores.length > 1 ? (totalNet / (scores.length - 1)).toFixed(1) : '0.0';
+  const bestJump = deltas.length > 1 ? Math.max(...deltas.slice(1)) : 0;
+  const curTarget = activeTest().target;
+  const rem = curTarget - scores[scores.length - 1].m.score;
+  const estTests = rem <= 0 ? 'Reached!' : (Number(avgGain) > 0 ? Math.ceil(rem / Number(avgGain)) + ' tests' : '—');
+
+  document.getElementById('gain-kpis').innerHTML = `
+    <div class="kpi"><div class="lbl">Latest Test Change</div><div class="val ${latestDelta>=0?'c-green':'c-red'}">${latestDelta>=0?'+':''}${latestDelta}</div></div>
+    <div class="kpi"><div class="lbl">Total Net Gained</div><div class="val ${totalNet>=0?'c-green':'c-red'}">${totalNet>=0?'+':''}${totalNet}</div></div>
+    <div class="kpi"><div class="lbl">Avg Gain / Test</div><div class="val c-blue">${Number(avgGain)>=0?'+':''}${avgGain}</div></div>
+    <div class="kpi"><div class="lbl">Best Jump</div><div class="val c-green">+${bestJump}</div></div>
+    <div class="kpi"><div class="lbl">Tests to Target</div><div class="val c-violet">${estTests}</div></div>
+  `;
+
+  // Diverging Zero-Axis SVG Bar Chart
+  if (scores.length > 1) {
+    const w = 680, h = 150, midY = 75, maxD = Math.max(10, ...deltas.slice(1).map(Math.abs));
+    const bw = Math.min(70, (w - 80) / (scores.length - 1) - 18);
+    let bars = `<line x1="30" y1="${midY}" x2="${w-20}" y2="${midY}" stroke="#3f3f46" stroke-width="1"/>`;
+    for (let i = 1; i < scores.length; i++) {
+      const d = deltas[i];
+      const bh = Math.max(4, Math.abs(d) / maxD * 52);
+      const x = 45 + (i - 1) * ((w - 80) / (scores.length - 1));
+      const y = d >= 0 ? midY - bh : midY;
+      const col = d >= 0 ? '#10b981' : '#f43f5e';
+      bars += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="${col}"/>`;
+      bars += `<text x="${x+bw/2}" y="${d>=0?y-5:y+bh+12}" fill="${col}" font-size="11" font-weight="700" text-anchor="middle">${d>=0?'+':''}${d}</text>`;
+      bars += `<text x="${x+bw/2}" y="${h-4}" fill="#a1a1aa" font-size="10" text-anchor="middle">#${i}→#${i+1}</text>`;
+    }
+    document.getElementById('gain-svg-chart').innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-height:170px;background:#111114;border:1px solid #27272a;border-radius:10px">${bars}</svg>`;
+  } else {
+    document.getElementById('gain-svg-chart').innerHTML = '<p style="color:var(--muted);font-size:12px">Add at least 2 tests (or click Load Sample) to see the Marks Gained chart.</p>';
+  }
+
+  document.getElementById('gain-table').innerHTML = `
+    <table>
+      <thead><tr><th>Test</th><th>Date</th><th>Score</th><th>Change</th><th>Physics</th><th>Chem</th><th>Botany</th><th>Zoology</th><th>Momentum</th></tr></thead>
+      <tbody>
+        ${scores.map((x, i) => {
+          const d = deltas[i];
+          const mom = i === 0 ? 'Baseline' : (d >= 20 ? '🔥 Surge' : d > 0 ? '▲ Gain' : d === 0 ? '— Flat' : '▼ Drop');
+          return `<tr>
+            <td><strong>${x.t.name}</strong></td><td>${x.t.date}</td><td><strong>${x.m.score}</strong>/720</td>
+            <td class="${d>=0?'c-green':'c-red'}"><strong>${i===0?'—':(d>=0?'+':'')+d}</strong></td>
+            <td>${x.m.sub.Physics.score}</td><td>${x.m.sub.Chemistry.score}</td><td>${x.m.sub.Botany.score}</td><td>${x.m.sub.Zoology.score}</td>
+            <td>${mom}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+
+  // Comparator dropdowns
+  const selA = document.getElementById('cmp-a'), selB = document.getElementById('cmp-b');
+  const prevA = selA.value || (sorted[0] && sorted[0].id);
+  const prevB = selB.value || (sorted[sorted.length - 1] && sorted[sorted.length - 1].id);
+  const opts = sorted.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+  selA.innerHTML = opts; selB.innerHTML = opts;
+  selA.value = sorted.find(t => t.id === prevA) ? prevA : sorted[0].id;
+  selB.value = sorted.find(t => t.id === prevB) ? prevB : sorted[sorted.length - 1].id;
+  const mA = calcMetrics(sorted.find(t => t.id === selA.value));
+  const mB = calcMetrics(sorted.find(t => t.id === selB.value));
+  const diff = mB.score - mA.score;
+  document.getElementById('cmp-result').innerHTML = `<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px">
+    <span>Score: <strong>${mA.score} → ${mB.score}</strong> (<span class="${diff>=0?'c-green':'c-red'}">${diff>=0?'+':''}${diff}</span>)</span>
+    <span>Accuracy: <strong>${mA.accuracy.toFixed(1)}% → ${mB.accuracy.toFixed(1)}%</strong></span>
+    <span>Neg Marks: <strong>-${mA.neg} → -${mB.neg}</strong></span>
+  </div>`;
+
+  // Tool 2: What-If Simulator
+  const curM = calcMetrics(activeTest());
+  let carelessW = 0, conceptW = 0;
+  for (let i = 1; i <= 180; i++) {
+    const q = activeTest().questions[i];
+    if (q.status === 'wrong') {
+      const tags = q.reasons.map(r => getReasonGroup(r).tag);
+      if (tags.includes('Careless') || tags.includes('Slip')) carelessW++;
+      else conceptW++;
+    }
+  }
+  const simGain = Math.round(carelessW * (state.ui.simCareless / 100)) * 5 + Math.round(conceptW * (state.ui.simConcept / 100)) * 5;
+  const simScore = Math.min(720, curM.score + simGain);
+  const band = simScore >= 660 ? 'AIIMS / Top Govt Tier' : simScore >= 620 ? 'Safe Govt MBBS Tier' : simScore >= 560 ? 'Borderline Govt / State Quota' : 'Focus on Core Recovery';
+  document.getElementById('whatif-tool').innerHTML = `
+    <div style="font-size:12px;margin-bottom:6px">Fix Careless &amp; Slip mistakes: <strong>${state.ui.simCareless}%</strong> (${carelessW} Qs)</div>
+    <input type="range" min="0" max="100" value="${state.ui.simCareless}" style="width:100%" oninput="state.ui.simCareless=Number(this.value);saveState();renderExtraTab()">
+    <div style="font-size:12px;margin:10px 0 6px">Fix Concept / Strategy mistakes: <strong>${state.ui.simConcept}%</strong> (${conceptW} Qs)</div>
+    <input type="range" min="0" max="100" value="${state.ui.simConcept}" style="width:100%" oninput="state.ui.simConcept=Number(this.value);saveState();renderExtraTab()">
+    <div class="kpi" style="margin-top:10px">
+      <div class="lbl">Projected Score</div>
+      <div class="val c-green">${simScore} / 720 <span style="font-size:13px">(+${simGain})</span></div>
+      <div class="sub">${band}</div>
+    </div>
+  `;
+
+  // Tool 3: Guessing ROI
+  const p = state.ui.guessProb / 100;
+  const ev = p * 4 - (1 - p) * 1;
+  document.getElementById('guess-tool').innerHTML = `
+    <div style="font-size:12px;margin-bottom:6px">Estimated Chance of Guessing Right: <strong>${state.ui.guessProb}%</strong></div>
+    <input type="range" min="10" max="90" value="${state.ui.guessProb}" style="width:100%" oninput="state.ui.guessProb=Number(this.value);saveState();renderExtraTab()">
+    <div class="kpi" style="margin-top:10px">
+      <div class="lbl">Expected Value per Guess (+4 / -1)</div>
+      <div class="val ${ev>0?'c-green':'c-red'}">${ev>=0?'+':''}${ev.toFixed(2)} marks</div>
+      <div class="sub">${ev>0.2 ? 'Mathematically favorable (eliminate ≥ 2 options)' : 'Skip it — negative risk outweighs reward'}</div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px">Current Test Negative Drain: <strong>-${curM.neg} marks</strong> (${curM.wrong} wrong answers).</div>
+  `;
+
+  // Tool 4: Heatmap
+  const cats = ['Careless', 'Slip', 'Concept', 'Strategy'];
+  const hm = {};
+  SUBJECTS.forEach(s => { hm[s.key] = { Careless: 0, Slip: 0, Concept: 0, Strategy: 0 }; });
+  for (let i = 1; i <= 180; i++) {
+    const q = activeTest().questions[i];
+    if (q.status === 'wrong' || q.status === 'skipped') {
+      const sk = getSubject(i);
+      q.reasons.forEach(r => { hm[sk][getReasonGroup(r).tag]++; });
+    }
+  }
+  const maxHm = Math.max(1, ...SUBJECTS.flatMap(s => cats.map(c => hm[s.key][c])));
+  document.getElementById('heatmap-tool').innerHTML = `
+    <table>
+      <thead><tr><th>Subject</th>${cats.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+      <tbody>
+        ${SUBJECTS.map(s => `<tr><td><strong>${s.key}</strong></td>${cats.map(c => {
+          const v = hm[s.key][c];
+          const alpha = v ? (0.18 + v / maxHm * 0.65).toFixed(2) : '0.04';
+          return `<td class="hm-cell" style="background:rgba(244,63,94,${alpha})">${v}</td>`;
+        }).join('')}</tr>`).join('')}
+      </tbody>
+    </table>
+  `;
+
+  // Tool 5: 180-Min Pacing Planner
+  const pKeys = ['Physics', 'Chemistry', 'Botany', 'Zoology', 'Buffer'];
+  const pTotal = pKeys.reduce((a, k) => a + (Number(state.pacing[k]) || 0), 0);
+  document.getElementById('pacing-tool').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      ${pKeys.map(k => `<div><label style="font-size:11px;color:var(--muted)">${k} (min)</label><br><input type="number" min="0" max="180" value="${state.pacing[k]}" style="width:100%;margin-top:2px" oninput="updatePacing('${k}',this.value)"></div>`).join('')}
+    </div>
+    <div class="kpi" style="margin-top:10px">
+      <div class="lbl">Planned Total</div>
+      <div class="val ${pTotal===180?'c-green':pTotal>180?'c-red':'c-amber'}">${pTotal} / 180 min</div>
+      <div class="sub">${pTotal===180?'Exact NEET 3-hour budget!':pTotal>180?(pTotal-180)+' min over budget':(180-pTotal)+' min unallocated'}</div>
+    </div>
+  `;
+
+  // Tool 6: Spaced Revision Tracker
+  const nbRows = [];
+  state.tests.forEach(t => {
+    for (let i = 1; i <= 180; i++) {
+      const q = t.questions[i];
+      if (q.notebook) nbRows.push({ testId: t.id, testName: t.name, qNum: i, sub: getSubject(i), note: q.note, rev: q.rev || [false,false,false,false] });
+    }
+  });
+  document.getElementById('spaced-tool').innerHTML = nbRows.length
+    ? `<table><thead><tr><th>Test &amp; Q#</th><th>Subject</th><th>Note</th><th>Day 1</th><th>Day 3</th><th>Day 7</th><th>Day 21</th></tr></thead><tbody>
+      ${nbRows.map(r => `<tr><td><strong>${r.testName} • Q${r.qNum}</strong></td><td>${r.sub}</td><td>${r.note||'—'}</td>
+      ${[0,1,2,3].map(idx => `<td style="text-align:center"><input type="checkbox" ${r.rev[idx]?'checked':''} onchange="toggleSpacedRev('${r.testId}',${r.qNum},${idx})"></td>`).join('')}
+      </tr>`).join('')}
+    </tbody></table>`
+    : '<p style="color:var(--muted);font-size:12px">Tick "Mistake Notebook" on questions in Tab 3 to track 1-3-7-21 day revision here.</p>';
+}
+
+// ===================== BACKUP / EXPORT / PRINT =====================
+function backupJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'neet-analysis-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  toast('Backup JSON downloaded');
+}
+function restoreJSON(ev) {
+  const f = ev.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (data && Array.isArray(data.tests)) {
+        state = data; saveState(); renderAll(); toast('Backup restored!');
+      } else toast('Invalid backup file');
+    } catch (e) { toast('Could not parse JSON'); }
+  };
+  r.readAsText(f);
+}
+function exportCSV() {
+  const t = activeTest();
+  const rows = [['Question','Subject','Status','Time','Types','Reasons','Fixes','Analysed','Note']];
+  for (let i = 1; i <= 180; i++) {
+    const q = t.questions[i];
+    if (q.status === 'wrong' || q.status === 'skipped' || q.analysed) {
+      rows.push([i, getSubject(i), q.status, q.time, q.qTypes.join('|'), q.reasons.join('|'), q.fixes.join('|'), q.analysed?'Yes':'No', (q.note||'').replace(/,/g,';')]);
+    }
+  }
+  const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = t.name.replace(/\s+/g,'_') + '_analysis.csv';
+  a.click();
+  toast('CSV exported');
+}
+
+function printA4() {
+  const mode = document.getElementById('print-mode').value;
+  const el = document.getElementById('print-report');
+  if (mode === 'current') {
+    const t = activeTest(), m = calcMetrics(t);
+    const wrongRows = [];
+    for (let i = 1; i <= 180; i++) {
+      const q = t.questions[i];
+      if (q.status === 'wrong' || q.status === 'skipped') {
+        wrongRows.push(`<tr><td>${i}</td><td>${getSubject(i)}</td><td>${q.status.toUpperCase()}</td><td>${q.qTypes.join(', ')||'—'}</td><td>${q.reasons.join(', ')||'—'}</td><td>${q.fixes.join(', ')||'—'}</td><td>${q.note||'—'}</td></tr>`);
+      }
+    }
+    el.innerHTML = `
+      <div class="p-head"><div><h1>NEET Test Analysis Report</h1><p>${t.name} &bull; Date: ${t.date} &bull; Time: ${t.timeTaken}/180 min &bull; Target: ${t.target}/720</p></div><div><strong>${m.score} / 720</strong></div></div>
+      <div class="p-grid-2">
+        <div class="p-box"><div class="pl">Box A: Attempt Status</div><div class="pv" style="font-size:12px">Attempted: ${m.attempted} &bull; Unattempted: ${m.unattempted} &bull; Skipped: ${m.skipped}</div></div>
+        <div class="p-box"><div class="pl">Box B: Right / Wrong / Analysed</div><div class="pv" style="font-size:12px">Right: ${m.correct} (+${m.correct*4}) &bull; Wrong: ${m.wrong} (-${m.wrong}) &bull; Analysed: ${m.analysed} &bull; Pending: ${m.pending}</div></div>
+      </div>
+      <div class="p-sec">Subject-Wise Performance</div>
+      <table><thead><tr><th>Subject</th><th>Right (+4)</th><th>Wrong (-1)</th><th>Skipped</th><th>Score / 180</th><th>Accuracy</th></tr></thead><tbody>
+        ${SUBJECTS.map(s => { const d = m.sub[s.key]; const att = d.correct + d.wrong; return `<tr><td>${s.key}</td><td>${d.correct}</td><td>${d.wrong}</td><td>${d.skipped}</td><td><strong>${d.score}</strong></td><td>${att?(d.correct/att*100).toFixed(1):'0.0'}%</td></tr>`; }).join('')}
+      </tbody></table>
+      <div class="p-sec">Exam-Day Rules Checklist</div>
+      <div>${state.habits.map(h => `<span class="p-check">${h.done?'☑':'☐'} ${h.text}</span>`).join('')}</div>
+      <div class="p-sec">Detailed Wrong &amp; Skipped Questions Log</div>
+      <table><thead><tr><th>Q#</th><th>Subject</th><th>Status</th><th>Type</th><th>Why Wrong / Skipped</th><th>Fix Action</th><th>Note</th></tr></thead><tbody>${wrongRows.join('') || '<tr><td colspan="7">No wrong or skipped questions logged.</td></tr>'}</tbody></table>
+    `;
+  } else {
+    const sorted = [...state.tests].sort((a, b) => a.date.localeCompare(b.date));
+    const rows = sorted.map((t, i) => {
+      const m = calcMetrics(t);
+      const prev = i === 0 ? 0 : calcMetrics(sorted[i-1]).score;
+      const d = i === 0 ? '—' : ((m.score - prev >= 0 ? '+' : '') + (m.score - prev));
+      return `<tr><td>${t.name}</td><td>${t.date}</td><td><strong>${m.score}</strong></td><td>${d}</td><td>${m.sub.Physics.score}</td><td>${m.sub.Chemistry.score}</td><td>${m.sub.Botany.score}</td><td>${m.sub.Zoology.score}</td><td>${m.accuracy.toFixed(1)}%</td></tr>`;
+    }).join('');
+    el.innerHTML = `
+      <div class="p-head"><div><h1>NEET All-Tests Summary &amp; Marks Gained Report</h1><p>Total Tests: ${sorted.length} &bull; Generated: ${new Date().toISOString().slice(0,10)}</p></div></div>
+      <div class="p-sec">Marks Gained Per Test</div>
+      <table><thead><tr><th>Test Name</th><th>Date</th><th>Score / 720</th><th>Change</th><th>Physics</th><th>Chemistry</th><th>Botany</th><th>Zoology</th><th>Accuracy</th></tr></thead><tbody>${rows}</tbody></table>
+    `;
+  }
+  window.print();
+}
+
+// Init
+loadState();
+renderAll();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
+</body>
+</html>
