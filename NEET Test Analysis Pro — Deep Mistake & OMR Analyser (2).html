@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title>NEET Test Analysis Pro — Deep Mistake &amp; OMR Analyser</title>
+<style>
+:root {
+  --bg: #000000;
+  --card: #09090b;
+  --card-2: #111114;
+  --border: #27272a;
+  --border-hi: #3f3f46;
+  --text: #fafafa;
+  --muted: #a1a1aa;
+  --dim: #71717a;
+  --green: #22c55e;
+  --green-bg: rgba(34, 197, 94, 0.14);
+  --red: #ef4444;
+  --red-bg: rgba(239, 68, 68, 0.14);
+  --amber: #f59e0b;
+  --amber-bg: rgba(245, 158, 11, 0.14);
+  --blue: #3b82f6;
+  --blue-bg: rgba(59, 130, 246, 0.15);
+  --purple: #a855f7;
+  --purple-bg: rgba(168, 85, 247, 0.15);
+  --cyan: #06b6d4;
+  --cyan-bg: rgba(6, 182, 212, 0.15);
+  --radius: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: none; }
+
+/* Header & Navigation */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(0,0,0,0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+}
+.topbar-row {
+  max-width: 1240px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+.brand { display: flex; align-items: center; gap: 9px; }
+.brand-dot {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: linear-gradient(135deg, #22c55e, #3b82f6);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px; color: #000;
+}
+.brand h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+.brand span { font-size: 11px; color: var(--muted); display: block; }
+.top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.select-dark, .input-dark {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: 7px; padding: 6px 9px; font-size: 13px; color: var(--text);
+  outline: none;
+}
+.select-dark:focus, .input-dark:focus { border-color: var(--blue); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+  transition: border-color 0.15s, background 0.15s;
+}
+.btn:hover { border-color: var(--border-hi); background: #18181b; }
+.btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn-primary:hover { background: #2563eb; }
+.btn-green { background: var(--green-bg); border-color: rgba(34,197,94,0.45); color: #4ade80; }
+.btn-red { background: var(--red-bg); border-color: rgba(239,68,68,0.45); color: #f87171; }
+.btn-amber { background: var(--amber-bg); border-color: rgba(245,158,11,0.45); color: #fbbf24; }
+.btn-sm { padding: 4px 8px; font-size: 11.5px; }
+
+/* 5-Tab Bar */
+.tabbar-wrap {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tabbar {
+  max-width: 1240px; margin: 0 auto;
+  display: flex; gap: 4px; padding: 6px 14px;
+}
+.tab-btn {
+  white-space: nowrap;
+  padding: 8px 13px; border-radius: 8px;
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+  border: 1px solid transparent; transition: all 0.15s;
+}
+.tab-btn:hover { color: var(--text); background: var(--card-2); }
+.tab-btn.active {
+  color: #fff; background: var(--card-2);
+  border-color: var(--blue); box-shadow: inset 0 -2px 0 var(--blue);
+}
+
+/* Main Container */
+.container { max-width: 1240px; margin: 0 auto; padding: 14px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Cards & Grids */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+}
+.card-title {
+  font-size: 13.5px; font-weight: 700; margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.card-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 900px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+/* KPI Boxes */
+.kpi-box {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 11px 12px;
+}
+.kpi-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.kpi-val { font-size: 22px; font-weight: 800; margin-top: 2px; }
+.kpi-meta { font-size: 11px; color: var(--dim); margin-top: 2px; }
+.c-green { color: var(--green); }
+.c-red { color: var(--red); }
+.c-amber { color: var(--amber); }
+.c-blue { color: var(--blue); }
+.c-purple { color: var(--purple); }
+.c-cyan { color: var(--cyan); }
+
+/* Badges & Pills */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--card-2); color: var(--muted);
+}
+.b-green { background: var(--green-bg); border-color: rgba(34,197,94,0.4); color: #4ade80; }
+.b-red { background: var(--red-bg); border-color: rgba(239,68,68,0.4); color: #f87171; }
+.b-amber { background: var(--amber-bg); border-color: rgba(245,158,11,0.4); color: #fbbf24; }
+.b-blue { background: var(--blue-bg); border-color: rgba(59,130,246,0.4); color: #60a5fa; }
+.b-purple { background: var(--purple-bg); border-color: rgba(168,85,247,0.4); color: #c084fc; }
+.b-cyan { background: var(--cyan-bg); border-color: rgba(6,182,212,0.4); color: #22d3ee; }
+
+/* OMR Grid */
+.omr-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+.pill-toggle {
+  padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--card-2); color: var(--muted);
+}
+.pill-toggle.active { background: var(--blue-bg); border-color: var(--blue); color: #93c5fd; }
+.pill-toggle.p-right.active { background: var(--green-bg); border-color: var(--green); color: #4ade80; }
+.pill-toggle.p-wrong.active { background: var(--red-bg); border-color: var(--red); color: #f87171; }
+.pill-toggle.p-unatt.active { background: #27272a; border-color: #71717a; color: #e4e4e7; }
+.pill-toggle.p-skip.active { background: var(--amber-bg); border-color: var(--amber); color: #fbbf24; }
+
+.omr-quad {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 10px;
+}
+.omr-quad-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px; flex-wrap: wrap; gap: 6px;
+}
+.omr-cells {
+  display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px;
+}
+@media (max-width: 520px) { .omr-cells { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.q-cell {
+  position: relative;
+  height: 36px; border-radius: 7px; font-size: 12px; font-weight: 700;
+  border: 1px solid var(--border); background: #000; color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.08s, border-color 0.12s;
+}
+.q-cell:hover { transform: scale(1.04); border-color: var(--border-hi); }
+.q-cell.st-right { background: var(--green-bg); border-color: rgba(34,197,94,0.55); color: #4ade80; }
+.q-cell.st-wrong { background: var(--red-bg); border-color: rgba(239,68,68,0.6); color: #f87171; }
+.q-cell.st-skipped { background: var(--amber-bg); border-color: rgba(245,158,11,0.55); color: #fbbf24; }
+.q-cell.st-unattempted { background: #09090b; border-color: #27272a; color: #71717a; }
+.q-cell .dot-an {
+  position: absolute; top: 2px; right: 2px; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--cyan);
+}
+.q-cell .dot-nb {
+  position: absolute; bottom: 2px; right: 2px; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--purple);
+}
+
+/* Tab 3: Question Analysis Tickbox UI */
+.picker-strip {
+  display: flex; gap: 5px; overflow-x: auto; padding: 6px 2px 10px;
+  scrollbar-width: thin;
+}
+.pick-btn {
+  min-width: 40px; height: 34px; border-radius: 7px; font-size: 12px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--card-2); color: var(--muted);
+  flex-shrink: 0; position: relative;
+}
+.pick-btn.selected { border: 2px solid #fff !important; color: #fff !important; transform: translateY(-1px); }
+.pick-btn.st-wrong { background: var(--red-bg); border-color: rgba(239,68,68,0.5); color: #f87171; }
+.pick-btn.st-right { background: var(--green-bg); border-color: rgba(34,197,94,0.45); color: #4ade80; }
+.pick-btn.st-skipped { background: var(--amber-bg); border-color: rgba(245,158,11,0.45); color: #fbbf24; }
+.pick-btn.analysed::after {
+  content: "✓"; position: absolute; top: -4px; right: -3px;
+  font-size: 9px; background: var(--cyan); color: #000;
+  width: 13px; height: 13px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-weight: 900;
+}
+
+.chk-group {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 10px; margin-bottom: 10px;
+}
+.chk-group-hdr {
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.45px;
+  margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+}
+.chk-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 6px;
+}
+.chk-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 7px 9px; border-radius: 7px;
+  border: 1px solid var(--border); background: #000;
+  cursor: pointer; user-select: none; font-size: 12.2px; color: #d4d4d8;
+  transition: border-color 0.12s, background 0.12s;
+}
+.chk-item:hover { border-color: var(--border-hi); }
+.chk-item input[type="checkbox"] {
+  accent-color: var(--blue); width: 15px; height: 15px; margin-top: 1px; flex-shrink: 0; cursor: pointer;
+}
+.chk-item.checked {
+  background: var(--blue-bg); border-color: rgba(59,130,246,0.6); color: #fff; font-weight: 600;
+}
+.chk-item.deep-checked {
+  background: var(--purple-bg); border-color: rgba(168,85,247,0.6); color: #fff; font-weight: 600;
+}
+.chk-item.fix-checked {
+  background: var(--green-bg); border-color: rgba(34,197,94,0.55); color: #fff; font-weight: 600;
+}
+
+.meta-pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.meta-pill {
+  padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  border: 1px solid var(--border); background: #000; color: var(--muted);
+}
+.meta-pill.active { background: var(--cyan-bg); border-color: var(--cyan); color: #67e8f9; }
+
+/* Horizontal Bars */
+.bar-row { margin-bottom: 8px; }
+.bar-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; gap: 8px; }
+.bar-track { height: 8px; background: #18181b; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+
+/* Tables */
+.tbl-wrap { overflow-x: auto; }
+table.data-tbl { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+table.data-tbl th, table.data-tbl td {
+  padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left;
+}
+table.data-tbl th {
+  color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.35px;
+  background: var(--card-2);
+}
+table.data-tbl tr:hover td { background: rgba(255,255,255,0.02); }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.ctr { text-align: center !important; }
+
+/* Sliders */
+.slider-row { margin-bottom: 10px; }
+.slider-row input[type="range"] { width: 100%; accent-color: var(--green); }
+
+/* Toast & Modal */
+.toast {
+  position: fixed; bottom: 16px; right: 16px; z-index: 99;
+  background: #18181b; border: 1px solid var(--green); color: #fff;
+  padding: 9px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+  opacity: 0; pointer-events: none; transform: translateY(10px);
+  transition: all 0.2s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 14px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--card); border: 1px solid var(--border-hi);
+  border-radius: 12px; padding: 16px; width: 100%; max-width: 440px;
+}
+.modal h3 { font-size: 15px; margin-bottom: 10px; }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+.field input, .field select { width: 100%; }
+
+/* Print A4 White Report */
+#print-report { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  body { background: #fff !important; color: #000 !important; font-size: 10pt; }
+  .topbar, .tabbar-wrap, .container, .toast, .modal-backdrop { display: none !important; }
+  #print-report { display: block !important; color: #000 !important; background: #fff !important; }
+  #print-report h1 { font-size: 15pt; margin-bottom: 4px; border-bottom: 2px solid #000; padding-bottom: 4px; }
+  #print-report h2 { font-size: 11.5pt; margin: 12px 0 5px; border-bottom: 1px solid #888; padding-bottom: 2px; }
+  #print-report table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 9pt; }
+  #print-report th, #print-report td { border: 1px solid #444; padding: 4px 6px; text-align: left; }
+  #print-report th { background: #efefef !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #print-report .p-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+  #print-report .p-kpi { border: 1px solid #444; padding: 6px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand">
+      <div class="brand-dot">NT</div>
+      <div>
+        <h1>NEET Test Analysis Pro</h1>
+        <span>Pure-Black Tickbox Edition · Deep 40-Checkbox Forensic Analyser</span>
+      </div>
+    </div>
+    <div class="top-controls">
+      <select id="testSelect" class="select-dark" aria-label="Select Mock Test"></select>
+      <button class="btn btn-primary" id="btnNewTest">+ New Test</button>
+      <button class="btn btn-green" id="btnExportJSON">Export JSON</button>
+      <button class="btn" id="btnImportJSON">Import JSON</button>
+      <input type="file" id="importFileInput" accept=".json,application/json" style="display:none">
+      <button class="btn" id="btnExportCSV">CSV</button>
+      <button class="btn btn-amber" id="btnPrintCurrent">Print A4</button>
+      <button class="btn" id="btnPrintAll">Print All</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabbar-wrap" aria-label="Main Tabs">
+  <div class="tabbar">
+    <button class="tab-btn active" data-tab="tab1">1. Overview &amp; KPIs</button>
+    <button class="tab-btn" data-tab="tab2">2. 180 OMR Grid</button>
+    <button class="tab-btn" data-tab="tab3">3. Question Analysis (Deep)</button>
+    <button class="tab-btn" data-tab="tab4">4. Simple Mistake Analyser</button>
+    <button class="tab-btn" data-tab="tab5">5. Extra Analysis Tools</button>
+  </div>
+</nav>
+
+<main class="container">
+  <!-- TAB 1: OVERVIEW & KPIs -->
+  <section id="tab1" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">
+        <span>Test Metadata &amp; Controls</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="btnLoadSample">Load Demo Entries</button>
+          <button class="btn btn-sm btn-red" id="btnDeleteTest">Delete Test</button>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="field"><label>Test Name</label><input id="metaName" class="input-dark" type="text"></div>
+        <div class="field"><label>Date</label><input id="metaDate" class="input-dark" type="date"></div>
+        <div class="field"><label>Target Score (/720)</label><input id="metaTarget" class="input-dark" type="number" min="0" max="720"></div>
+        <div class="field"><label>Time Taken (mins)</label><input id="metaTime" class="input-dark" type="number" min="0" max="240"></div>
+      </div>
+    </div>
+
+    <div class="grid-4" id="t1Kpis" style="margin-bottom:12px;"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Box A — Attempt Breakdown (180 Compulsory Qs)</span><span class="badge b-blue">Attempt Status</span></div>
+        <div class="grid-3" id="t1BoxA"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Box B — Accuracy &amp; Analysis Coverage</span><span class="badge b-cyan">Review Status</span></div>
+        <div class="grid-4" id="t1BoxB"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Subject-Wise Performance (Physics · Chemistry · Biology)</span><span class="card-sub">+4 Correct / −1 Wrong / 0 Unattempted</span></div>
+      <div class="grid-3" id="t1Subjects"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 180 OMR GRID -->
+  <section id="tab2" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>180-Question Interactive OMR Grid</span>
+        <span class="card-sub">Cyan dot = Analysed · Purple dot = Mistake Notebook</span>
+      </div>
+      <div class="omr-toolbar">
+        <span style="font-size:11.5px;color:var(--muted);font-weight:700;">TAP MODE:</span>
+        <button class="pill-toggle active" data-omr-mode="cycle">Cycle Status</button>
+        <button class="pill-toggle p-right" data-omr-mode="right">Paint Right (+4)</button>
+        <button class="pill-toggle p-wrong" data-omr-mode="wrong">Paint Wrong (−1)</button>
+        <button class="pill-toggle p-unatt" data-omr-mode="unattempted">Paint Unattempted</button>
+        <button class="pill-toggle p-skip" data-omr-mode="skipped">Paint Skipped</button>
+        <button class="pill-toggle" data-omr-mode="open">Open in Analysis →</button>
+      </div>
+      <div class="omr-toolbar">
+        <span style="font-size:11.5px;color:var(--muted);font-weight:700;">FILTER:</span>
+        <button class="pill-toggle active" data-omr-filter="all">All 180</button>
+        <button class="pill-toggle" data-omr-filter="wrong">Wrong Only</button>
+        <button class="pill-toggle" data-omr-filter="unattempted">Unattempted / Skipped</button>
+        <button class="pill-toggle" data-omr-filter="pending">Pending Analysis</button>
+        <button class="pill-toggle" data-omr-filter="notebook">Mistake Notebook</button>
+      </div>
+      <div class="grid-2" id="omrQuadrants"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: QUESTION ANALYSIS (DEEP) -->
+  <section id="tab3" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span id="t3HeaderTitle">Question #1 — Physics</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <select id="t3SubjFilter" class="select-dark" style="padding:4px 8px;font-size:12px;">
+            <option value="all">All Subjects</option>
+            <option value="Physics">Physics (1–45)</option>
+            <option value="Chemistry">Chemistry (46–90)</option>
+            <option value="Biology">Biology (91–180)</option>
+          </select>
+          <select id="t3StatusFilter" class="select-dark" style="padding:4px 8px;font-size:12px;">
+            <option value="needs">Wrong / Unattempted / Skipped</option>
+            <option value="wrong">Wrong Only</option>
+            <option value="pending">Pending Analysis Only</option>
+            <option value="analysed">Analysed Only</option>
+            <option value="all">All 180 Questions</option>
+          </select>
+          <button class="btn btn-sm" id="btnPrevQ">← Prev</button>
+          <button class="btn btn-sm" id="btnNextQ">Next →</button>
+          <button class="btn btn-sm btn-primary" id="btnNextPending">Next Pending ⏭</button>
+        </div>
+      </div>
+
+      <div class="picker-strip" id="t3Picker"></div>
+
+      <!-- Active Question Quick Status & Deep Diagnostic Pills -->
+      <div style="background:var(--card-2);border:1px solid var(--border);border-radius:9px;padding:11px;margin-bottom:10px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div class="meta-pill-row" id="t3StatusPills">
+            <span style="font-size:11px;color:var(--muted);font-weight:700;">STATUS:</span>
+            <button class="pill-toggle p-right" data-qst="right">Right (+4)</button>
+            <button class="pill-toggle p-wrong" data-qst="wrong">Wrong (−1)</button>
+            <button class="pill-toggle p-unatt" data-qst="unattempted">Unattempted (0)</button>
+            <button class="pill-toggle p-skip" data-qst="skipped">Skipped (0)</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="btnToggleNotebook">☆ Mistake Notebook</button>
+            <button class="btn btn-sm btn-red" id="btnClearQ">Clear Q Tags</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="gap:8px;margin-bottom:8px;">
+          <div>
+            <div style="font-size:10.5px;color:var(--muted);font-weight:700;margin-bottom:4px;">CONFIDENCE BEFORE MARKING</div>
+            <div class="meta-pill-row" id="t3ConfPills"></div>
+          </div>
+          <div>
+            <div style="font-size:10.5px;color:var(--muted);font-weight:700;margin-bottom:4px;">TIME SPENT ON QUESTION</div>
+            <div class="meta-pill-row" id="t3TimePills"></div>
+          </div>
+          <div>
+            <div style="font-size:10.5px;color:var(--muted);font-weight:700;margin-bottom:4px;">RECOVERABILITY / FIX EFFORT</div>
+            <div class="meta-pill-row" id="t3RecovPills"></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:8px;">
+          <input id="t3Chapter" class="input-dark" type="text" placeholder="Optional: Chapter / Topic tag (e.g., Electrostatics — Capacitors)">
+          <input id="t3Note" class="input-dark" type="text" placeholder="Optional: 1-line NCERT trap or formula reminder">
+        </div>
+      </div>
+
+      <!-- Core 22 Mistake Checkboxes (4 Sub-Groups) -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 6px;">
+        <strong style="font-size:12.5px;color:#93c5fd;">PART A — CORE NEET MISTAKE CHECKBOXES (22 Tags · 4 Groups)</strong>
+        <span class="badge b-blue" id="t3CoreCount">0 selected</span>
+      </div>
+      <div id="t3CoreGroups"></div>
+
+      <!-- NEW Deep Forensic Mistake Analysis Checkboxes (18 Tags · 4 Deep Groups) -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px;">
+        <strong style="font-size:12.5px;color:#c084fc;">PART B — DEEP FORENSIC ANALYSIS CHECKBOXES (18 New Tags · 4 Deep Groups)</strong>
+        <span class="badge b-purple" id="t3DeepCount">0 selected</span>
+      </div>
+      <div id="t3DeepGroups"></div>
+
+      <!-- Fix Actions (12 Checkboxes) -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px;">
+        <strong style="font-size:12.5px;color:#4ade80;">PART C — ACTIONABLE FIX CHECKBOXES (12 Fix Actions)</strong>
+        <span class="badge b-green" id="t3FixCount">0 selected</span>
+      </div>
+      <div id="t3FixGroup"></div>
+    </div>
+
+    <!-- Analysed & Pending Log -->
+    <div class="card">
+      <div class="card-title">
+        <span>Analysed &amp; Pending Question Log</span>
+        <span class="card-sub">Click any row to jump directly to that question</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="data-tbl">
+          <thead>
+            <tr>
+              <th>Q#</th><th>Subject</th><th>Status</th><th>Chapter / Note</th>
+              <th>Core + Deep Mistake Tags</th><th>Confidence / Time</th><th>Fix / Notebook</th>
+            </tr>
+          </thead>
+          <tbody id="t3LogBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SIMPLE MISTAKE ANALYSER -->
+  <section id="tab4" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Mistake &amp; Deep Root-Cause Analyser</span>
+        <div style="display:flex;gap:6px;">
+          <button class="pill-toggle active" data-t4-scope="current">Current Test</button>
+          <button class="pill-toggle" data-t4-scope="all">All Tests Combined</button>
+        </div>
+      </div>
+      <div class="grid-4" id="t4Kpis"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Top Mistake Patterns (Core + Deep Combined)</span><span class="badge b-red">Highest Leak</span></div>
+        <div id="t4TopPatterns"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Deep Forensic Breakdown (Format · 50-50 · Time Sink · Repeat)</span><span class="badge b-purple">Deep Audit</span></div>
+        <div id="t4DeepBars"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Core Error Groups Distribution</span><span class="badge b-blue">4 Core Buckets</span></div>
+        <div id="t4GroupBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Recoverability &amp; Auto Improvement Plan</span><span class="badge b-green">Action Plan</span></div>
+        <div id="t4Plan"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Exam-Day Anti-Mistake Rules Checklist</span><span class="card-sub">Tick before every mock test</span></div>
+      <div class="chk-grid" id="t4ExamRules"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: EXTRA ANALYSIS TOOLS (STRICTLY SEPARATE) -->
+  <section id="tab5" class="tab-panel">
+    <!-- Tool 1: Marks Gained Per Test Checker -->
+    <div class="card">
+      <div class="card-title">
+        <span>Tool 1 — Marks Gained Per Test Checker &amp; Head-to-Head Comparator</span>
+        <span class="badge b-green">Score Deltas</span>
+      </div>
+      <div class="tbl-wrap" style="margin-bottom:12px;">
+        <table class="data-tbl">
+          <thead>
+            <tr>
+              <th>Test</th><th>Date</th><th class="num">Physics</th><th class="num">Chemistry</th>
+              <th class="num">Biology</th><th class="num">Total /720</th><th class="num">Δ vs Prev</th><th class="num">Accuracy</th>
+            </tr>
+          </thead>
+          <tbody id="t5MarksTable"></tbody>
+        </table>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--muted);">MARKS GAINED / LOST PER TEST (DIVERGING BAR)</div>
+          <div id="t5DeltaBars"></div>
+        </div>
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:8px;padding:10px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--muted);">HEAD-TO-HEAD TEST COMPARATOR</div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <select id="cmpTestA" class="select-dark" style="flex:1;"></select>
+            <span style="align-self:center;color:var(--dim);font-weight:700;">vs</span>
+            <select id="cmpTestB" class="select-dark" style="flex:1;"></select>
+          </div>
+          <div id="t5HeadToHead"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tool 2 & 3: What-If Simulator & Guessing ROI Auditor -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Tool 2 — What-If Score Simulator</span><span class="badge b-cyan">Recovery Upside</span></div>
+        <div id="t5Simulator"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Tool 3 — Guessing ROI Auditor (+4 / −1 Net Impact)</span><span class="badge b-amber">Confidence Audit</span></div>
+        <div id="t5Guessing"></div>
+      </div>
+    </div>
+
+    <!-- Tool 4 & 5: Subject x Error Heatmap & Time Pacing Planner -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Tool 4 — Subject × Error Category Heatmap</span><span class="badge b-red">Leak Matrix</span></div>
+        <div class="tbl-wrap" id="t5Heatmap"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Tool 5 — Time-vs-Accuracy &amp; 180-Min Pacing Planner</span><span class="badge b-blue">180 Min Split</span></div>
+        <div id="t5Pacing"></div>
+      </div>
+    </div>
+
+    <!-- Tool 6: Multi-Test Progress Trends -->
+    <div class="card">
+      <div class="card-title"><span>Tool 6 — Multi-Test Progress Trends (Offline SVG Chart)</span><span class="card-sub">Total Score (/720) across saved tests</span></div>
+      <div id="t5TrendSvg" style="width:100%;overflow-x:auto;"></div>
+    </div>
+
+    <!-- Tool 7: 1-3-7-21 Spaced Revision Tracker -->
+    <div class="card">
+      <div class="card-title">
+        <span>Tool 7 — 1-3-7-21 Spaced Revision Tracker</span>
+        <span class="badge b-purple">Mistake Notebook &amp; Revision Queue</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="data-tbl">
+          <thead>
+            <tr>
+              <th>Test &amp; Q#</th><th>Subject</th><th>Chapter / Trap Note</th><th>Top Tags</th>
+              <th class="ctr">Day 1</th><th class="ctr">Day 3</th><th class="ctr">Day 7</th><th class="ctr">Day 21</th>
+            </tr>
+          </thead>
+          <tbody id="t5SpacedBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- New Test Modal -->
+<div class="modal-backdrop" id="newTestModal">
+  <div class="modal">
+    <h3>Create New NEET Mock Test</h3>
+    <div class="field"><label>Test Name</label><input id="ntName" class="input-dark" type="text" placeholder="e.g., Allen Major Mock #05"></div>
+    <div class="field"><label>Date</label><input id="ntDate" class="input-dark" type="date"></div>
+    <div class="field"><label>Target Score (/720)</label><input id="ntTarget" class="input-dark" type="number" value="650" min="0" max="720"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="btn" id="btnCancelNewTest">Cancel</button>
+      <button class="btn btn-primary" id="btnConfirmNewTest">Create Test</button>
+    </div>
+  </div>
+</div>
+
+<!-- White A4 Print Report Container -->
+<section id="print-report"></section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const STORAGE_KEY = "neet_test_analysis_pro_v1";
+
+  // 22 Core NEET Mistake Tags across 4 groups
+  const CORE_GROUPS = [
+    {
+      id: "conceptual", label: "1. Conceptual & Knowledge Gaps (6)", color: "#3b82f6",
+      items: [
+        { id: "c_concept", label: "Concept Not Clear" },
+        { id: "c_formula", label: "Forgot Formula / Constant / Value" },
+        { id: "c_ncert", label: "NCERT Line / Exception Missed" },
+        { id: "c_diagram", label: "NCERT Diagram / Graph / Table Misread" },
+        { id: "c_unrevised", label: "Weak Chapter / Not Revised" },
+        { id: "c_memory", label: "Forgot Direct Fact / Example / Reaction" }
+      ]
+    },
+    {
+      id: "reading", label: "2. Reading & Question-Trap Errors (6)", color: "#f59e0b",
+      items: [
+        { id: "r_not", label: "Missed 'NOT / INCORRECT / EXCEPT'" },
+        { id: "r_ar", label: "Assertion-Reason Explanation Link Trap" },
+        { id: "r_stmt", label: "Statement I / II Confusion" },
+        { id: "r_match", label: "Match-the-Following Column Misread" },
+        { id: "r_unit", label: "Misread Units / Sign / Decimal / Graph Axis" },
+        { id: "r_jump", label: "Jumped to Option Without Reading All 4" }
+      ]
+    },
+    {
+      id: "execution", label: "3. Calculation & Execution Slips (5)", color: "#ef4444",
+      items: [
+        { id: "e_arith", label: "Silly Arithmetic / Algebra / Sign Slip" },
+        { id: "e_apply", label: "Right Formula — Applied Wrongly" },
+        { id: "e_conv", label: "Unit Conversion / Power-of-10 Error" },
+        { id: "e_rough", label: "Messy Rough Work / Copy Error" },
+        { id: "e_omr", label: "OMR Bubbling / Marked Wrong Option" }
+      ]
+    },
+    {
+      id: "psychology", label: "4. Exam Psychology & Time Pressure (5)", color: "#a855f7",
+      items: [
+        { id: "p_guess", label: "Blind / Panic Guessing (−1 Trap)" },
+        { id: "p_change", label: "Changed Correct Answer to Wrong" },
+        { id: "p_rush", label: "Rushed Due to Time Crunch" },
+        { id: "p_overthink", label: "Overthought Simple Direct NCERT Q" },
+        { id: "p_careless", label: "Overconfidence / Careless Skip" }
+      ]
+    }
+  ];
+
+  // 18 NEW Deep Forensic Mistake Analysis Checkboxes across 4 Deep Sub-Groups
+  const DEEP_GROUPS = [
+    {
+      id: "format", label: "5. Question Format & Pattern Diagnostic (5)", color: "#c084fc",
+      items: [
+        { id: "d_num", label: "Multi-Step Lengthy Numerical" },
+        { id: "d_ar_fmt", label: "Assertion-Reason (A-R) Format" },
+        { id: "d_stmt_fmt", label: "Statement I & II / Multi-Statement" },
+        { id: "d_match_fmt", label: "Match-the-Following / Matrix Format" },
+        { id: "d_exp_fmt", label: "Diagram / Graph / Lab-Experiment Q" }
+      ]
+    },
+    {
+      id: "elimination", label: "6. 50-50 & Option-Elimination Audit (4)", color: "#06b6d4",
+      items: [
+        { id: "d_5050", label: "Eliminated 2 Options — Lost 50-50 Coin Flip" },
+        { id: "d_distract", label: "Fell for Closest Distractor Option" },
+        { id: "d_trapword", label: "NCERT Sentence Tweaked by 1 Word (only/always)" },
+        { id: "d_skip_ev", label: "Should Have Skipped (Negative Expected Value)" }
+      ]
+    },
+    {
+      id: "cognitive", label: "7. Time-Sink & Cognitive Load Audit (5)", color: "#f97316",
+      items: [
+        { id: "d_timesink", label: "Spent > 90 sec & Still Got Wrong (Time Sink)" },
+        { id: "d_ego", label: "Ego Trap — Refused to Leave Tough Q" },
+        { id: "d_fatigue", label: "Late-Exam Mental Fatigue (Last 30 Mins)" },
+        { id: "d_blank", label: "Exam-Hall Blank-Out (Knew It Outside)" },
+        { id: "d_rough_ok", label: "Solved Right in Rough — Marked Wrong Option" }
+      ]
+    },
+    {
+      id: "source_gap", label: "8. Revision & Source Blindspot Audit (4)", color: "#ec4899",
+      items: [
+        { id: "d_innotes", label: "Already in My Notes — Still Missed" },
+        { id: "d_repeat", label: "Repeat Mistake (Missed in Earlier Mock Too)" },
+        { id: "d_exemplar", label: "NCERT Summary / Table / Exemplar Blindspot" },
+        { id: "d_flash", label: "Needs Dedicated Formula / Exception Flashcard" }
+      ]
+    }
+  ];
+
+  // 12 Actionable Fix Checkboxes
+  const FIX_ACTIONS = [
+    { id: "f_ncert", label: "Re-read Exact NCERT Paragraph & Highlight" },
+    { id: "f_sheet", label: "Add Formula / Exception to Short Notes" },
+    { id: "f_pyq", label: "Solve 10 Similar PYQs Immediately" },
+    { id: "f_spaced", label: "Queue in 1-3-7-21 Spaced Revision" },
+    { id: "f_ar", label: "Apply 3-Step A-R Rule (Judge A, R, Link)" },
+    { id: "f_calc", label: "Double-Check Units, Signs & Final Step" },
+    { id: "f_drill", label: "Do Timed 60-Second Speed Drill" },
+    { id: "f_doubt", label: "Watch Concept Video / Clear Doubt" },
+    { id: "f_prem", label: "Revise This Mistake 1 Day Before Next Mock" },
+    { id: "f_redlist", label: "Flag on Repeat-Mistake Red List" },
+    { id: "f_redo", label: "Re-Solve Blind in 48 Hours Without Solution" },
+    { id: "f_elim", label: "Practice 2-Option Elimination Threshold" }
+  ];
+
+  const CONF_OPTIONS = ["100% Sure", "50-50 Guess", "Low Confidence", "Pure Guess"];
+  const TIME_OPTIONS = ["< 30s", "30–60s", "60–90s", "> 90s (Sink)"];
+  const RECOV_OPTIONS = ["Instant Fix (+5 easy)", "Needs 1 Revision", "Full Chapter Re-Study"];
+
+  const EXAM_RULES = [
+    { id: "er_1", label: "Underline NOT / INCORRECT / EXCEPT before reading options" },
+    { id: "er_2", label: "Use 3-Step A-R Method (Judge A alone → R alone → 'A because R')" },
+    { id: "er_3", label: "Never spend > 90 sec on any Physics/Chem numerical in Round 1" },
+    { id: "er_4", label: "Attempt 50-50 guesses ONLY after eliminating ≥ 2 options" },
+    { id: "er_5", label: "Skip pure blind guesses (protect Biology/Chemistry tie-break accuracy)" },
+    { id: "er_6", label: "Bubble OMR in blocks of 30 questions; verify Q-number alignment" },
+    { id: "er_7", label: "Never change a first-instinct NCERT Biology answer without clear proof" },
+    { id: "er_8", label: "Review Repeat-Mistake Red List & 1-3-7-21 queue the night before test" }
+  ];
+
+  const ALL_TAG_MAP = {};
+  [...CORE_GROUPS, ...DEEP_GROUPS].forEach(g => g.items.forEach(it => {
+    ALL_TAG_MAP[it.id] = { label: it.label, group: g.label, groupId: g.id, color: g.color, isDeep: DEEP_GROUPS.includes(g) };
+  }));
+  const FIX_MAP = {};
+  FIX_ACTIONS.forEach(f => { FIX_MAP[f.id] = f.label; });
+
+  function getSubject(qnum) {
+    if (qnum <= 45) return "Physics";
+    if (qnum <= 90) return "Chemistry";
+    return "Biology";
+  }
+  function getSectionName(qnum) {
+    if (qnum <= 45) return "Physics (Q1–45)";
+    if (qnum <= 90) return "Chemistry (Q46–90)";
+    if (qnum <= 135) return "Botany (Q91–135)";
+    return "Zoology (Q136–180)";
+  }
+
+  function createEmptyQuestion(qnum) {
+    return {
+      q: qnum,
+      status: "unattempted", // right | wrong | unattempted | skipped
+      mistakes: [],          // core mistake IDs
+      deepTags: [],          // NEW deep forensic IDs
+      fixes: [],             // fix action IDs
+      confidence: "",
+      timeBucket: "",
+      recoverability: "",
+      chapter: "",
+      note: "",
+      notebook: false,
+      spaced: { d1: false, d3: false, d7: false, d21: false }
+    };
+  }
+
+  function createTest(name, dateStr, target) {
+    const qs = {};
+    for (let i = 1; i <= 180; i++) qs[i] = createEmptyQuestion(i);
+    return {
+      id: "t_" + Date.now() + "_" + Math.floor(Math.random() * 9999),
+      name: name || "NEET Mock Test #1",
+      date: dateStr || new Date().toISOString().slice(0, 10),
+      target: Number(target) || 650,
+      timeTaken: 180,
+      questions: qs
+    };
+  }
+
+  // Upgrade any older saved test object non-destructively (zero data loss!)
+  function normalizeState(raw) {
+    if (!raw || !Array.isArray(raw.tests) || raw.tests.length === 0) return null;
+    raw.tests.forEach(t => {
+      if (!t.questions) t.questions = {};
+      for (let i = 1; i <= 180; i++) {
+        const q = t.questions[i] || t.questions[String(i)] || createEmptyQuestion(i);
+        const merged = Object.assign(createEmptyQuestion(i), q);
+        if (!Array.isArray(merged.mistakes)) merged.mistakes = [];
+        if (!Array.isArray(merged.deepTags)) merged.deepTags = [];
+        if (!Array.isArray(merged.fixes)) merged.fixes = [];
+        if (!merged.spaced || typeof merged.spaced !== "object") {
+          merged.spaced = { d1: false, d3: false, d7: false, d21: false };
+        }
+        t.questions[i] = merged;
+      }
+    });
+    if (!raw.activeTestId || !raw.tests.some(t => t.id === raw.activeTestId)) {
+      raw.activeTestId = raw.tests[0].id;
+    }
+    if (!raw.examRules || typeof raw.examRules !== "object") raw.examRules = {};
+    return raw;
+  }
+
+  // Smart loader: checks primary key first, then auto-scans legacy localStorage keys so old data is never lost!
+  function loadState() {
+    try {
+      const direct = localStorage.getItem(STORAGE_KEY);
+      if (direct) {
+        const parsed = normalizeState(JSON.parse(direct));
+        if (parsed) return parsed;
+      }
+      // Scan other localStorage keys for any existing NEET Test Analysis Pro data
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && /neet/i.test(k) && k !== STORAGE_KEY) {
+          try {
+            const cand = normalizeState(JSON.parse(localStorage.getItem(k)));
+            if (cand) {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(cand));
+              return cand;
+            }
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    const t1 = createTest("NEET Full Mock #1", new Date().toISOString().slice(0, 10), 650);
+    return { activeTestId: t1.id, tests: [t1], examRules: {} };
+  }
+
+  let state = loadState();
+  let ui = {
+    activeTab: "tab1",
+    omrMode: "cycle",
+    omrFilter: "all",
+    activeQ: 1,
+    t3SubjFilter: "all",
+    t3StatusFilter: "needs",
+    t4Scope: "current",
+    simSillyPct: 70,
+    simGuessPct: 60
+  };
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function getActiveTest() {
+    return state.tests.find(t => t.id === state.activeTestId) || state.tests[0];
+  }
+
+  function isAnalysed(q) {
+    return (q.mistakes && q.mistakes.length > 0) ||
+           (q.deepTags && q.deepTags.length > 0) ||
+           (q.fixes && q.fixes.length > 0) ||
+           Boolean(q.confidence || q.recoverability || (q.note && q.note.trim()));
+  }
+
+  function computeTestStats(test) {
+    let right = 0, wrong = 0, unatt = 0, skipped = 0, analysed = 0, pending = 0, notebook = 0;
+    const subj = {
+      Physics: { right: 0, wrong: 0, unatt: 0, skipped: 0, max: 180 },
+      Chemistry: { right: 0, wrong: 0, unatt: 0, skipped: 0, max: 180 },
+      Biology: { right: 0, wrong: 0, unatt: 0, skipped: 0, max: 360 }
+    };
+    let preventableLoss = 0;
+    for (let i = 1; i <= 180; i++) {
+      const q = test.questions[i];
+      const s = getSubject(i);
+      if (q.status === "right") { right++; subj[s].right++; }
+      else if (q.status === "wrong") { wrong++; subj[s].wrong++; }
+      else if (q.status === "skipped") { skipped++; subj[s].skipped++; }
+      else { unatt++; subj[s].unatt++; }
+
+      if (q.notebook) notebook++;
+      if (q.status !== "right") {
+        if (isAnalysed(q)) analysed++;
+        else if (q.status === "wrong" || q.status === "skipped") pending++;
+      } else if (isAnalysed(q)) {
+        analysed++;
+      }
+
+      if (q.status === "wrong") {
+        const hasPrev = q.mistakes.some(id => id.startsWith("r_") || id.startsWith("e_") || id.startsWith("p_")) ||
+                        q.recoverability === "Instant Fix (+5 easy)" ||
+                        q.deepTags.includes("d_rough_ok") || q.deepTags.includes("d_trapword");
+        if (hasPrev) preventableLoss += 5;
+      }
+    }
+    const attempted = right + wrong;
+    const score = right * 4 - wrong;
+    const acc = attempted > 0 ? (right / attempted) * 100 : 0;
+    Object.keys(subj).forEach(k => {
+      const x = subj[k];
+      x.attempted = x.right + x.wrong;
+      x.score = x.right * 4 - x.wrong;
+      x.acc = x.attempted > 0 ? (x.right / x.attempted) * 100 : 0;
+    });
+    return { right, wrong, unatt, skipped, attempted, score, acc, analysed, pending, notebook, preventableLoss, subj };
+  }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // --- RENDER ALL ---
+  function renderTestDropdown() {
+    const sel = document.getElementById("testSelect");
+    sel.innerHTML = state.tests.map(t => `<option value="${esc(t.id)}" ${t.id === state.activeTestId ? "selected" : ""}>${esc(t.name)} (${esc(t.date)})</option>`).join("");
+  }
+
+  function renderTab1() {
+    const test = getActiveTest();
+    const st = computeTestStats(test);
+    document.getElementById("metaName").value = test.name;
+    document.getElementById("metaDate").value = test.date;
+    document.getElementById("metaTarget").value = test.target;
+    document.getElementById("metaTime").value = test.timeTaken || 180;
+
+    const gap = st.score - (Number(test.target) || 650);
+    document.getElementById("t1Kpis").innerHTML = `
+      <div class="kpi-box"><div class="kpi-lbl">Total Score</div><div class="kpi-val ${st.score >= test.target ? "c-green" : "c-blue"}">${st.score} <span style="font-size:13px;color:var(--muted);">/ 720</span></div><div class="kpi-meta">${gap >= 0 ? "+" + gap + " above target" : Math.abs(gap) + " below target (" + test.target + ")"}</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Overall Accuracy</div><div class="kpi-val ${st.acc >= 85 ? "c-green" : st.acc >= 70 ? "c-amber" : "c-red"}">${st.acc.toFixed(1)}%</div><div class="kpi-meta">${st.right} right out of ${st.attempted} attempted</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Preventable Marks Lost</div><div class="kpi-val c-red">−${st.preventableLoss}</div><div class="kpi-meta">Potential score: ${Math.min(720, st.score + st.preventableLoss)} / 720</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Mistake Notebook Queue</div><div class="kpi-val c-purple">${st.notebook}</div><div class="kpi-meta">${st.analysed} analysed · ${st.pending} pending</div></div>
+    `;
+
+    document.getElementById("t1BoxA").innerHTML = `
+      <div class="kpi-box"><div class="kpi-lbl">Attempted</div><div class="kpi-val c-blue">${st.attempted}</div><div class="kpi-meta">${((st.attempted/180)*100).toFixed(0)}% of 180</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Unattempted</div><div class="kpi-val" style="color:#a1a1aa;">${st.unatt}</div><div class="kpi-meta">0 marks</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Skipped</div><div class="kpi-val c-amber">${st.skipped}</div><div class="kpi-meta">Intentional skip</div></div>
+    `;
+
+    document.getElementById("t1BoxB").innerHTML = `
+      <div class="kpi-box"><div class="kpi-lbl">Right (+4)</div><div class="kpi-val c-green">${st.right}</div><div class="kpi-meta">+${st.right*4} marks</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Wrong (−1)</div><div class="kpi-val c-red">${st.wrong}</div><div class="kpi-meta">−${st.wrong} penalty</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Analysed</div><div class="kpi-val c-cyan">${st.analysed}</div><div class="kpi-meta">Tagged Qs</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Pending</div><div class="kpi-val c-amber">${st.pending}</div><div class="kpi-meta">Need review</div></div>
+    `;
+
+    document.getElementById("t1Subjects").innerHTML = ["Physics", "Chemistry", "Biology"].map(s => {
+      const x = st.subj[s];
+      const pct = Math.max(0, Math.min(100, (x.score / x.max) * 100));
+      const clr = s === "Physics" ? "#3b82f6" : s === "Chemistry" ? "#f59e0b" : "#22c55e";
+      return `
+        <div class="kpi-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <strong>${s}</strong>
+            <span class="badge" style="color:${clr};border-color:${clr}55;">${x.score} / ${x.max}</span>
+          </div>
+          <div class="bar-track" style="margin-bottom:7px;"><div class="bar-fill" style="width:${pct}%;background:${clr};"></div></div>
+          <div style="font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;">
+            <span>✓ ${x.right} · ✗ ${x.wrong} · — ${x.unatt + x.skipped}</span>
+            <span>Acc: <strong style="color:#fff;">${x.acc.toFixed(0)}%</strong></span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderTab2() {
+    const test = getActiveTest();
+    const quads = [
+      { title: "Physics", start: 1, end: 45, clr: "#3b82f6" },
+      { title: "Chemistry", start: 46, end: 90, clr: "#f59e0b" },
+      { title: "Botany (Biology I)", start: 91, end: 135, clr: "#22c55e" },
+      { title: "Zoology (Biology II)", start: 136, end: 180, clr: "#10b981" }
+    ];
+    document.getElementById("omrQuadrants").innerHTML = quads.map(qd => {
+      let cells = "";
+      for (let i = qd.start; i <= qd.end; i++) {
+        const q = test.questions[i];
+        const an = isAnalysed(q);
+        let hide = false;
+        if (ui.omrFilter === "wrong" && q.status !== "wrong") hide = true;
+        else if (ui.omrFilter === "unattempted" && q.status !== "unattempted" && q.status !== "skipped") hide = true;
+        else if (ui.omrFilter === "pending" && !(q.status === "wrong" || q.status === "skipped" || an === false)) hide = true;
+        else if (ui.omrFilter === "pending" && (q.status === "right" || q.status === "unattempted" || an)) hide = true;
+        else if (ui.omrFilter === "notebook" && !q.notebook) hide = true;
+        if (hide) continue;
+        cells += `<button class="q-cell st-${q.status}" data-q="${i}" title="Q${i} (${q.status})">${i}${an ? '<span class="dot-an"></span>' : ""}${q.notebook ? '<span class="dot-nb"></span>' : ""}</button>`;
+      }
+      return `
+        <div class="omr-quad">
+          <div class="omr-quad-hdr">
+            <strong style="color:${qd.clr};font-size:13px;">${qd.title} (Q${qd.start}–${qd.end})</strong>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-sm btn-green" data-bulk-start="${qd.start}" data-bulk-end="${qd.end}" data-bulk-st="right">All ✓</button>
+              <button class="btn btn-sm" data-bulk-start="${qd.start}" data-bulk-end="${qd.end}" data-bulk-st="unattempted">Reset</button>
+            </div>
+          </div>
+          <div class="omr-cells">${cells || '<div style="grid-column:1/-1;color:var(--dim);font-size:12px;padding:8px 0;">No questions match current filter.</div>'}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function getFilteredQList(test) {
+    const list = [];
+    for (let i = 1; i <= 180; i++) {
+      const q = test.questions[i];
+      if (ui.t3SubjFilter !== "all" && getSubject(i) !== ui.t3SubjFilter) continue;
+      if (ui.t3StatusFilter === "needs" && q.status === "right") continue;
+      if (ui.t3StatusFilter === "wrong" && q.status !== "wrong") continue;
+      if (ui.t3StatusFilter === "pending" && (q.status === "right" || q.status === "unattempted" || isAnalysed(q))) continue;
+      if (ui.t3StatusFilter === "analysed" && !isAnalysed(q)) continue;
+      list.push(i);
+    }
+    return list;
+  }
+
+  function renderTab3() {
+    const test = getActiveTest();
+    const list = getFilteredQList(test);
+    if (list.length > 0 && !list.includes(ui.activeQ)) ui.activeQ = list[0];
+    const q = test.questions[ui.activeQ];
+
+    document.getElementById("t3HeaderTitle").textContent = `Question #${q.q} — ${getSectionName(q.q)}`;
+    document.getElementById("t3SubjFilter").value = ui.t3SubjFilter;
+    document.getElementById("t3StatusFilter").value = ui.t3StatusFilter;
+
+    document.getElementById("t3Picker").innerHTML = list.length
+      ? list.map(num => {
+          const item = test.questions[num];
+          return `<button class="pick-btn st-${item.status} ${num === ui.activeQ ? "selected" : ""} ${isAnalysed(item) ? "analysed" : ""}" data-pick="${num}">${num}</button>`;
+        }).join("")
+      : `<span style="color:var(--dim);font-size:12px;padding:4px;">No questions match this filter — switch filter to "All 180 Questions" or mark Wrong/Skipped Qs in Tab 2.</span>`;
+
+    // Status pills
+    document.querySelectorAll("#t3StatusPills [data-qst]").forEach(b => {
+      b.classList.toggle("active", b.dataset.qst === q.status);
+    });
+
+    const nbBtn = document.getElementById("btnToggleNotebook");
+    nbBtn.textContent = q.notebook ? "★ In Mistake Notebook" : "☆ Mistake Notebook";
+    nbBtn.className = q.notebook ? "btn btn-sm b-purple" : "btn btn-sm";
+
+    // Confidence, Time, Recoverability pills
+    document.getElementById("t3ConfPills").innerHTML = CONF_OPTIONS.map(v =>
+      `<button class="meta-pill ${q.confidence === v ? "active" : ""}" data-meta-k="confidence" data-meta-v="${esc(v)}">${esc(v)}</button>`
+    ).join("");
+    document.getElementById("t3TimePills").innerHTML = TIME_OPTIONS.map(v =>
+      `<button class="meta-pill ${q.timeBucket === v ? "active" : ""}" data-meta-k="timeBucket" data-meta-v="${esc(v)}">${esc(v)}</button>`
+    ).join("");
+    document.getElementById("t3RecovPills").innerHTML = RECOV_OPTIONS.map(v =>
+      `<button class="meta-pill ${q.recoverability === v ? "active" : ""}" data-meta-k="recoverability" data-meta-v="${esc(v)}">${esc(v)}</button>`
+    ).join("");
+
+    document.getElementById("t3Chapter").value = q.chapter || "";
+    document.getElementById("t3Note").value = q.note || "";
+
+    // Part A: Core 22 checkboxes
+    document.getElementById("t3CoreCount").textContent = `${q.mistakes.length} selected`;
+    document.getElementById("t3CoreGroups").innerHTML = CORE_GROUPS.map(g => `
+      <div class="chk-group">
+        <div class="chk-group-hdr" style="color:${g.color};"><span>${esc(g.label)}</span></div>
+        <div class="chk-grid">
+          ${g.items.map(it => {
+            const on = q.mistakes.includes(it.id);
+            return `<label class="chk-item ${on ? "checked" : ""}"><input type="checkbox" data-chk-type="mistakes" value="${it.id}" ${on ? "checked" : ""}><span>${esc(it.label)}</span></label>`;
+          }).join("")}
+        </div>
+      </div>
+    `).join("");
+
+    // Part B: Deep 18 checkboxes
+    document.getElementById("t3DeepCount").textContent = `${q.deepTags.length} selected`;
+    document.getElementById("t3DeepGroups").innerHTML = DEEP_GROUPS.map(g => `
+      <div class="chk-group" style="border-color:rgba(168,85,247,0.28);">
+        <div class="chk-group-hdr" style="color:${g.color};"><span>${esc(g.label)}</span></div>
+        <div class="chk-grid">
+          ${g.items.map(it => {
+            const on = q.deepTags.includes(it.id);
+            return `<label class="chk-item ${on ? "deep-checked" : ""}"><input type="checkbox" data-chk-type="deepTags" value="${it.id}" ${on ? "checked" : ""}><span>${esc(it.label)}</span></label>`;
+          }).join("")}
+        </div>
+      </div>
+    `).join("");
+
+    // Part C: 12 Fix Actions
+    document.getElementById("t3FixCount").textContent = `${q.fixes.length} selected`;
+    document.getElementById("t3FixGroup").innerHTML = `
+      <div class="chk-group" style="border-color:rgba(34,197,94,0.28);">
+        <div class="chk-grid">
+          ${FIX_ACTIONS.map(it => {
+            const on = q.fixes.includes(it.id);
+            return `<label class="chk-item ${on ? "fix-checked" : ""}"><input type="checkbox" data-chk-type="fixes" value="${it.id}" ${on ? "checked" : ""}><span>${esc(it.label)}</span></label>`;
+          }).join("")}
+        </div>
+      </div>
+    `;
+
+    // Analysed & Pending Log
+    const logRows = [];
+    for (let i = 1; i <= 180; i++) {
+      const it = test.questions[i];
+      if (it.status === "wrong" || it.status === "skipped" || isAnalysed(it)) logRows.push(it);
+    }
+    document.getElementById("t3LogBody").innerHTML = logRows.length
+      ? logRows.map(it => {
+          const tags = [...it.mistakes, ...it.deepTags].map(id => ALL_TAG_MAP[id]?.label || id);
+          const badgeCls = it.status === "wrong" ? "b-red" : it.status === "right" ? "b-green" : "b-amber";
+          return `
+            <tr data-jump-q="${it.q}" style="cursor:pointer;">
+              <td><strong>Q${it.q}</strong></td>
+              <td>${getSubject(it.q)}</td>
+              <td><span class="badge ${badgeCls}">${it.status}</span></td>
+              <td>${esc(it.chapter || "—")}${it.note ? `<div style="font-size:11px;color:var(--muted);">${esc(it.note)}</div>` : ""}</td>
+              <td style="font-size:11.5px;">${tags.length ? esc(tags.slice(0, 3).join(" · ")) + (tags.length > 3 ? ` +${tags.length - 3}` : "") : '<span style="color:var(--amber);">Pending review</span>'}</td>
+              <td style="font-size:11.5px;color:var(--muted);">${esc(it.confidence || "—")} / ${esc(it.timeBucket || "—")}</td>
+              <td>${it.notebook ? '<span class="badge b-purple">★ Notebook</span>' : (it.fixes.length ? `<span class="badge b-green">${it.fixes.length} fix</span>` : "—")}</td>
+            </tr>
+          `;
+        }).join("")
+      : `<tr><td colspan="7" style="text-align:center;color:var(--dim);padding:14px;">Mark Wrong or Skipped questions in Tab 2 (180 OMR Grid) or tag any question above to build your analysis log.</td></tr>`;
+  }
+
+  function renderTab4() {
+    const tests = ui.t4Scope === "all" ? state.tests : [getActiveTest()];
+    document.querySelectorAll("[data-t4-scope]").forEach(b => b.classList.toggle("active", b.dataset.t4Scope === ui.t4Scope));
+
+    let totalWrong = 0, preventable = 0, repeatCnt = 0, timeSinkCnt = 0, flip5050 = 0;
+    const tagCounts = {}, groupCounts = {}, recovCounts = {};
+    CORE_GROUPS.forEach(g => groupCounts[g.id] = 0);
+    RECOV_OPTIONS.forEach(r => recovCounts[r] = 0);
+
+    tests.forEach(t => {
+      for (let i = 1; i <= 180; i++) {
+        const q = t.questions[i];
+        if (q.status === "wrong") totalWrong++;
+        if (q.recoverability && recovCounts[q.recoverability] !== undefined) recovCounts[q.recoverability]++;
+        const allTags = [...q.mistakes, ...q.deepTags];
+        if (q.status === "wrong" && (q.mistakes.some(id => id.startsWith("r_") || id.startsWith("e_") || id.startsWith("p_")) || q.recoverability === "Instant Fix (+5 easy)")) {
+          preventable += 5;
+        }
+        if (q.deepTags.includes("d_repeat")) repeatCnt++;
+        if (q.deepTags.includes("d_timesink") || q.timeBucket === "> 90s (Sink)") timeSinkCnt++;
+        if (q.deepTags.includes("d_5050")) flip5050++;
+        allTags.forEach(id => {
+          tagCounts[id] = (tagCounts[id] || 0) + 1;
+          const meta = ALL_TAG_MAP[id];
+          if (meta && !meta.isDeep) groupCounts[meta.groupId] = (groupCounts[meta.groupId] || 0) + 1;
+        });
+      }
+    });
+
+    document.getElementById("t4Kpis").innerHTML = `
+      <div class="kpi-box"><div class="kpi-lbl">Preventable Marks Lost</div><div class="kpi-val c-red">−${preventable}</div><div class="kpi-meta">${totalWrong} wrong Qs in scope</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Repeat Mistakes</div><div class="kpi-val c-purple">${repeatCnt}</div><div class="kpi-meta">Flagged as missed before</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Time-Sink Errors (>90s)</div><div class="kpi-val c-amber">${timeSinkCnt}</div><div class="kpi-meta">High time + still wrong</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">50-50 Losses</div><div class="kpi-val c-cyan">${flip5050}</div><div class="kpi-meta">Eliminated 2, picked wrong</div></div>
+    `;
+
+    const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
+    const maxTag = sortedTags.length ? sortedTags[0][1] : 1;
+    document.getElementById("t4TopPatterns").innerHTML = sortedTags.length
+      ? sortedTags.slice(0, 8).map(([id, cnt]) => {
+          const m = ALL_TAG_MAP[id] || { label: id, color: "#3b82f6", isDeep: false };
+          return `
+            <div class="bar-row">
+              <div class="bar-top"><span>${esc(m.label)} ${m.isDeep ? '<span class="badge b-purple" style="font-size:9.5px;padding:1px 5px;">DEEP</span>' : ""}</span><strong>${cnt}</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${(cnt/maxTag)*100}%;background:${m.color};"></div></div>
+            </div>
+          `;
+        }).join("")
+      : `<div style="color:var(--dim);font-size:12.5px;">Tag mistakes in Tab 3 to unlock your Top Patterns chart.</div>`;
+
+    const deepOnly = sortedTags.filter(([id]) => ALL_TAG_MAP[id]?.isDeep);
+    const maxDeep = deepOnly.length ? deepOnly[0][1] : 1;
+    document.getElementById("t4DeepBars").innerHTML = deepOnly.length
+      ? deepOnly.slice(0, 8).map(([id, cnt]) => {
+          const m = ALL_TAG_MAP[id];
+          return `
+            <div class="bar-row">
+              <div class="bar-top"><span>${esc(m.label)}</span><strong>${cnt}</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${(cnt/maxDeep)*100}%;background:${m.color};"></div></div>
+            </div>
+          `;
+        }).join("")
+      : `<div style="color:var(--dim);font-size:12.5px;">Use Part B (Deep Forensic Checkboxes) in Tab 3 to see Format, 50-50, Time-Sink &amp; Repeat-Mistake diagnostics here.</div>`;
+
+    const maxGrp = Math.max(1, ...Object.values(groupCounts));
+    document.getElementById("t4GroupBars").innerHTML = CORE_GROUPS.map(g => {
+      const cnt = groupCounts[g.id] || 0;
+      return `
+        <div class="bar-row">
+          <div class="bar-top"><span>${esc(g.label)}</span><strong>${cnt} tags</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(cnt/maxGrp)*100}%;background:${g.color};"></div></div>
+        </div>
+      `;
+    }).join("");
+
+    const top3 = sortedTags.slice(0, 3).map(([id, c]) => `<li><strong>${esc(ALL_TAG_MAP[id]?.label || id)} (${c}×):</strong> Prioritize targeted drills before next mock.</li>`).join("");
+    document.getElementById("t4Plan").innerHTML = `
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div class="kpi-box"><div class="kpi-lbl">Instant Fix</div><div class="kpi-val c-green" style="font-size:18px;">${recovCounts["Instant Fix (+5 easy)"]}</div></div>
+        <div class="kpi-box"><div class="kpi-lbl">1 Revision</div><div class="kpi-val c-amber" style="font-size:18px;">${recovCounts["Needs 1 Revision"]}</div></div>
+        <div class="kpi-box"><div class="kpi-lbl">Re-Study</div><div class="kpi-val c-red" style="font-size:18px;">${recovCounts["Full Chapter Re-Study"]}</div></div>
+      </div>
+      <ul style="padding-left:16px;font-size:12.2px;color:#d4d4d8;display:flex;flex-direction:column;gap:5px;">
+        ${top3 || "<li>Tag questions in Tab 3 to generate your personalized fix roadmap.</li>"}
+      </ul>
+    `;
+
+    document.getElementById("t4ExamRules").innerHTML = EXAM_RULES.map(r => {
+      const on = Boolean(state.examRules[r.id]);
+      return `<label class="chk-item ${on ? "fix-checked" : ""}"><input type="checkbox" data-exam-rule="${r.id}" ${on ? "checked" : ""}><span>${esc(r.label)}</span></label>`;
+    }).join("");
+  }
+
+  function renderTab5() {
+    const statsList = state.tests.map(t => ({ test: t, st: computeTestStats(t) }));
+
+    // Tool 1: Marks Gained Per Test Table & Deltas
+    document.getElementById("t5MarksTable").innerHTML = statsList.map((row, idx) => {
+      const prev = idx > 0 ? statsList[idx - 1].st.score : null;
+      const delta = prev === null ? null : row.st.score - prev;
+      const dHtml = delta === null ? '<span style="color:var(--dim);">Base</span>'
+        : `<span class="badge ${delta >= 0 ? "b-green" : "b-red"}">${delta >= 0 ? "+" + delta : delta}</span>`;
+      return `
+        <tr>
+          <td><strong>${esc(row.test.name)}</strong></td>
+          <td style="color:var(--muted);">${esc(row.test.date)}</td>
+          <td class="num">${row.st.subj.Physics.score}</td>
+          <td class="num">${row.st.subj.Chemistry.score}</td>
+          <td class="num">${row.st.subj.Biology.score}</td>
+          <td class="num"><strong>${row.st.score}</strong></td>
+          <td class="num">${dHtml}</td>
+          <td class="num">${row.st.acc.toFixed(1)}%</td>
+        </tr>
+      `;
+    }).join("");
+
+    // Diverging Delta Bars
+    const deltas = statsList.slice(1).map((r, i) => ({ name: r.test.name, d: r.st.score - statsList[i].st.score }));
+    const maxD = Math.max(10, ...deltas.map(x => Math.abs(x.d)));
+    document.getElementById("t5DeltaBars").innerHTML = deltas.length
+      ? deltas.map(x => `
+          <div class="bar-row">
+            <div class="bar-top"><span>${esc(x.name)}</span><strong class="${x.d >= 0 ? "c-green" : "c-red"}">${x.d >= 0 ? "+" + x.d : x.d} marks</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(Math.abs(x.d)/maxD)*100}%;background:${x.d >= 0 ? "var(--green)" : "var(--red)"};"></div></div>
+          </div>
+        `).join("")
+      : `<div style="color:var(--dim);font-size:12px;">Add a 2nd mock test (+ New Test) to see Marks Gained / Lost deltas.</div>`;
+
+    // Head-to-Head Comparator
+    const cmpA = document.getElementById("cmpTestA");
+    const cmpB = document.getElementById("cmpTestB");
+    const prevA = cmpA.value, prevB = cmpB.value;
+    const opts = state.tests.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("");
+    cmpA.innerHTML = opts; cmpB.innerHTML = opts;
+    cmpA.value = state.tests.some(t => t.id === prevA) ? prevA : state.tests[0].id;
+    cmpB.value = state.tests.some(t => t.id === prevB) ? prevB : state.tests[state.tests.length - 1].id;
+    renderHeadToHead();
+
+    // Tool 2: What-If Score Simulator
+    const activeSt = computeTestStats(getActiveTest());
+    const activeT = getActiveTest();
+    let blindWrong = 0;
+    for (let i = 1; i <= 180; i++) {
+      const q = activeT.questions[i];
+      if (q.status === "wrong" && (q.confidence === "Pure Guess" || q.mistakes.includes("p_guess"))) blindWrong++;
+    }
+    const sillyGain = Math.round(activeSt.preventableLoss * (ui.simSillyPct / 100));
+    const guessGain = Math.round(blindWrong * (ui.simGuessPct / 100));
+    const projected = Math.min(720, activeSt.score + sillyGain + guessGain);
+    document.getElementById("t5Simulator").innerHTML = `
+      <div class="kpi-box" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+        <div><div class="kpi-lbl">Projected NEET Score</div><div class="kpi-val c-green">${projected} / 720</div></div>
+        <span class="badge b-green">+${projected - activeSt.score} marks upside</span>
+      </div>
+      <div class="slider-row">
+        <div class="bar-top"><span>Fix Preventable Silly/Reading Slips (${ui.simSillyPct}%)</span><strong class="c-green">+${sillyGain}</strong></div>
+        <input type="range" id="slSilly" min="0" max="100" step="10" value="${ui.simSillyPct}">
+      </div>
+      <div class="slider-row">
+        <div class="bar-top"><span>Skip Pure Blind Guesses (${ui.simGuessPct}% of ${blindWrong} Qs)</span><strong class="c-cyan">+${guessGain}</strong></div>
+        <input type="range" id="slGuess" min="0" max="100" step="10" value="${ui.simGuessPct}">
+      </div>
+    `;
+
+    // Tool 3: Guessing ROI Auditor
+    const gMap = {};
+    CONF_OPTIONS.forEach(c => gMap[c] = { right: 0, wrong: 0 });
+    for (let i = 1; i <= 180; i++) {
+      const q = activeT.questions[i];
+      if (q.confidence && gMap[q.confidence]) {
+        if (q.status === "right") gMap[q.confidence].right++;
+        else if (q.status === "wrong") gMap[q.confidence].wrong++;
+      }
+    }
+    document.getElementById("t5Guessing").innerHTML = `
+      <table class="data-tbl">
+        <thead><tr><th>Confidence Tier</th><th class="num">Right</th><th class="num">Wrong</th><th class="num">Net Marks</th></tr></thead>
+        <tbody>
+          ${CONF_OPTIONS.map(c => {
+            const x = gMap[c], net = x.right * 4 - x.wrong;
+            return `<tr><td>${esc(c)}</td><td class="num c-green">${x.right}</td><td class="num c-red">${x.wrong}</td><td class="num"><strong class="${net >= 0 ? "c-green" : "c-red"}">${net >= 0 ? "+" + net : net}</strong></td></tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+
+    // Tool 4: Subject x Error Heatmap
+    const hMap = { Physics: {}, Chemistry: {}, Biology: {} };
+    for (let i = 1; i <= 180; i++) {
+      const q = activeT.questions[i], s = getSubject(i);
+      [...q.mistakes, ...q.deepTags].forEach(id => {
+        const gid = ALL_TAG_MAP[id]?.groupId;
+        if (gid) hMap[s][gid] = (hMap[s][gid] || 0) + 1;
+      });
+    }
+    const cols = [...CORE_GROUPS, ...DEEP_GROUPS];
+    document.getElementById("t5Heatmap").innerHTML = `
+      <table class="data-tbl">
+        <thead><tr><th>Subject</th>${cols.map(c => `<th class="ctr" title="${esc(c.label)}">${esc(c.label.split(".")[0])}. ${esc(c.label.split(" ")[1])}</th>`).join("")}</tr></thead>
+        <tbody>
+          ${["Physics", "Chemistry", "Biology"].map(s => `
+            <tr>
+              <td><strong>${s}</strong></td>
+              ${cols.map(c => {
+                const v = hMap[s][c.id] || 0;
+                const bg = v === 0 ? "transparent" : v <= 2 ? "rgba(245,158,11,0.18)" : "rgba(239,68,68,0.28)";
+                return `<td class="ctr" style="background:${bg};font-weight:${v ? 700 : 400};color:${v ? "#fff" : "var(--dim)"};">${v}</td>`;
+              }).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+
+    // Tool 5: Time-vs-Accuracy & 180-Min Pacing Planner
+    const tBuckets = {};
+    TIME_OPTIONS.forEach(tb => tBuckets[tb] = { r: 0, w: 0 });
+    for (let i = 1; i <= 180; i++) {
+      const q = activeT.questions[i];
+      if (q.timeBucket && tBuckets[q.timeBucket]) {
+        if (q.status === "right") tBuckets[q.timeBucket].r++;
+        else if (q.status === "wrong") tBuckets[q.timeBucket].w++;
+      }
+    }
+    document.getElementById("t5Pacing").innerHTML = `
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Recommended 180-Min Split: <strong style="color:#4ade80;">Biology 45–50m</strong> · <strong style="color:#fbbf24;">Chemistry 45–50m</strong> · <strong style="color:#60a5fa;">Physics 65–70m</strong> · OMR 10–15m</div>
+      <table class="data-tbl">
+        <thead><tr><th>Time Bucket</th><th class="num">Right</th><th class="num">Wrong</th><th class="num">Accuracy</th></tr></thead>
+        <tbody>
+          ${TIME_OPTIONS.map(tb => {
+            const x = tBuckets[tb], tot = x.r + x.w, acc = tot ? ((x.r/tot)*100).toFixed(0) + "%" : "—";
+            return `<tr><td>${esc(tb)}</td><td class="num c-green">${x.r}</td><td class="num c-red">${x.w}</td><td class="num"><strong>${acc}</strong></td></tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+
+    // Tool 6: Offline SVG Trend Chart
+    const W = 680, H = 190, padL = 42, padR = 20, padT = 18, padB = 28;
+    const pts = statsList.map((r, i) => {
+      const x = statsList.length === 1 ? W / 2 : padL + (i / (statsList.length - 1)) * (W - padL - padR);
+      const y = padT + (1 - Math.max(0, Math.min(720, r.st.score)) / 720) * (H - padT - padB);
+      return { x, y, name: r.test.name, score: r.st.score };
+    });
+    const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    document.getElementById("t5TrendSvg").innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:740px;height:190px;display:block;">
+        ${[0, 180, 360, 540, 720].map(v => {
+          const y = padT + (1 - v/720) * (H - padT - padB);
+          return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#27272a" stroke-dasharray="3,3"/><text x="${padL-6}" y="${y+4}" fill="#71717a" font-size="10" text-anchor="end">${v}</text>`;
+        }).join("")}
+        ${pts.length > 1 ? `<polyline fill="none" stroke="#22c55e" stroke-width="2.5" points="${poly}"/>` : ""}
+        ${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#22c55e" stroke="#000" stroke-width="1.5"/><text x="${p.x}" y="${p.y-8}" fill="#fafafa" font-size="10" font-weight="700" text-anchor="middle">${p.score}</text><text x="${p.x}" y="${H-8}" fill="#a1a1aa" font-size="9.5" text-anchor="middle">${esc(p.name.slice(0,14))}</text>`).join("")}
+      </svg>
+    `;
+
+    // Tool 7: 1-3-7-21 Spaced Revision Tracker
+    const queue = [];
+    state.tests.forEach(t => {
+      for (let i = 1; i <= 180; i++) {
+        const q = t.questions[i];
+        if (q.notebook || q.fixes.includes("f_spaced") || q.deepTags.includes("d_repeat")) {
+          queue.push({ t, q });
+        }
+      }
+    });
+    document.getElementById("t5SpacedBody").innerHTML = queue.length
+      ? queue.map(({ t, q }) => {
+          const tags = [...q.mistakes, ...q.deepTags].slice(0, 2).map(id => ALL_TAG_MAP[id]?.label || id).join(" · ");
+          return `
+            <tr>
+              <td><strong>${esc(t.name)}</strong> · Q${q.q}</td>
+              <td>${getSubject(q.q)}</td>
+              <td>${esc(q.chapter || "—")}${q.note ? ` <span style="color:var(--muted);">(${esc(q.note)})</span>` : ""}</td>
+              <td style="font-size:11.5px;color:var(--muted);">${esc(tags || "Notebook")}</td>
+              ${["d1","d3","d7","d21"].map(dk => `<td class="ctr"><input type="checkbox" style="accent-color:var(--purple);width:15px;height:15px;" data-sp-tid="${esc(t.id)}" data-sp-q="${q.q}" data-sp-day="${dk}" ${q.spaced[dk] ? "checked" : ""}></td>`).join("")}
+            </tr>
+          `;
+        }).join("")
+      : `<tr><td colspan="8" style="text-align:center;color:var(--dim);padding:14px;">Star questions into Mistake Notebook, tick "Repeat Mistake", or tick "1-3-7-21 Spaced Revision" in Tab 3 to populate your revision queue.</td></tr>`;
+  }
+
+  function renderHeadToHead() {
+    const idA = document.getElementById("cmpTestA").value;
+    const idB = document.getElementById("cmpTestB").value;
+    const tA = state.tests.find(t => t.id === idA) || state.tests[0];
+    const tB = state.tests.find(t => t.id === idB) || state.tests[0];
+    const sA = computeTestStats(tA), sB = computeTestStats(tB);
+    const rows = [
+      ["Total Score", sA.score, sB.score],
+      ["Physics", sA.subj.Physics.score, sB.subj.Physics.score],
+      ["Chemistry", sA.subj.Chemistry.score, sB.subj.Chemistry.score],
+      ["Biology", sA.subj.Biology.score, sB.subj.Biology.score],
+      ["Wrong Count", sA.wrong, sB.wrong]
+    ];
+    document.getElementById("t5HeadToHead").innerHTML = `
+      <table class="data-tbl">
+        <thead><tr><th>Metric</th><th class="num">${esc(tA.name.slice(0,12))}</th><th class="num">${esc(tB.name.slice(0,12))}</th><th class="num">Δ (B−A)</th></tr></thead>
+        <tbody>
+          ${rows.map(([lbl, a, b]) => {
+            const d = b - a;
+            const good = lbl === "Wrong Count" ? d <= 0 : d >= 0;
+            return `<tr><td>${lbl}</td><td class="num">${a}</td><td class="num">${b}</td><td class="num"><strong class="${good ? "c-green" : "c-red"}">${d >= 0 ? "+" + d : d}</strong></td></tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function renderAll() {
+    renderTestDropdown();
+    renderTab1();
+    renderTab2();
+    renderTab3();
+    renderTab4();
+    renderTab5();
+  }
+
+  // --- PRINT WHITE A4 REPORT ---
+  function triggerPrint(mode) {
+    const rep = document.getElementById("print-report");
+    if (mode === "current") {
+      const t = getActiveTest(), st = computeTestStats(t);
+      const tagC = {};
+      const log = [];
+      for (let i = 1; i <= 180; i++) {
+        const q = t.questions[i];
+        [...q.mistakes, ...q.deepTags].forEach(id => tagC[id] = (tagC[id] || 0) + 1);
+        if (q.status === "wrong" || isAnalysed(q)) log.push(q);
+      }
+      const topTags = Object.entries(tagC).sort((a,b) => b[1]-a[1]).slice(0, 12);
+      rep.innerHTML = `
+        <h1>NEET Test Analysis Report — ${esc(t.name)} (${esc(t.date)})</h1>
+        <div class="p-kpis">
+          <div class="p-kpi"><strong>Score:</strong> ${st.score} / 720 (Target: ${t.target})</div>
+          <div class="p-kpi"><strong>Accuracy:</strong> ${st.acc.toFixed(1)}% (${st.right}R / ${st.wrong}W)</div>
+          <div class="p-kpi"><strong>Preventable Loss:</strong> −${st.preventableLoss} marks</div>
+          <div class="p-kpi"><strong>Attempted:</strong> ${st.attempted} / 180 (Skipped: ${st.skipped})</div>
+        </div>
+        <h2>Subject-Wise Performance</h2>
+        <table>
+          <thead><tr><th>Subject</th><th>Right</th><th>Wrong</th><th>Unatt/Skip</th><th>Score</th><th>Accuracy</th></tr></thead>
+          <tbody>
+            ${["Physics","Chemistry","Biology"].map(s => {
+              const x = st.subj[s];
+              return `<tr><td>${s}</td><td>${x.right}</td><td>${x.wrong}</td><td>${x.unatt+x.skipped}</td><td>${x.score} / ${x.max}</td><td>${x.acc.toFixed(1)}%</td></tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+        <h2>Top Core &amp; Deep Forensic Mistake Patterns</h2>
+        <table>
+          <thead><tr><th>Mistake / Forensic Tag</th><th>Category</th><th>Count</th></tr></thead>
+          <tbody>
+            ${topTags.length ? topTags.map(([id, c]) => `<tr><td>${esc(ALL_TAG_MAP[id]?.label || id)}</td><td>${ALL_TAG_MAP[id]?.isDeep ? "Deep Forensic" : "Core Mistake"}</td><td>${c}</td></tr>`).join("") : `<tr><td colspan="3">No mistake tags recorded yet.</td></tr>`}
+          </tbody>
+        </table>
+        <h2>Analysed Question Log (${log.length} Qs)</h2>
+        <table>
+          <thead><tr><th>Q#</th><th>Subject</th><th>Status</th><th>Chapter / Note</th><th>Mistake &amp; Deep Tags</th><th>Fix Actions</th></tr></thead>
+          <tbody>
+            ${log.length ? log.map(q => `<tr><td>Q${q.q}</td><td>${getSubject(q.q)}</td><td>${q.status}</td><td>${esc(q.chapter || "")} ${esc(q.note || "")}</td><td>${esc([...q.mistakes, ...q.deepTags].map(id => ALL_TAG_MAP[id]?.label || id).join("; "))}</td><td>${esc(q.fixes.map(id => FIX_MAP[id] || id).join("; "))}</td></tr>`).join("") : `<tr><td colspan="6">No wrong or analysed questions logged yet.</td></tr>`}
+          </tbody>
+        </table>
+      `;
+    } else {
+      const rows = state.tests.map((t, idx) => {
+        const st = computeTestStats(t);
+        const prev = idx > 0 ? computeTestStats(state.tests[idx - 1]).score : null;
+        const d = prev === null ? "Base" : (st.score - prev >= 0 ? "+" + (st.score - prev) : String(st.score - prev));
+        return `<tr><td>${esc(t.name)}</td><td>${esc(t.date)}</td><td>${st.subj.Physics.score}</td><td>${st.subj.Chemistry.score}</td><td>${st.subj.Biology.score}</td><td><strong>${st.score}</strong></td><td>${d}</td><td>${st.acc.toFixed(1)}%</td></tr>`;
+      }).join("");
+      rep.innerHTML = `
+        <h1>NEET Test Analysis Pro — All Tests Summary (${state.tests.length} Tests)</h1>
+        <h2>Marks Gained Per Test Summary</h2>
+        <table>
+          <thead><tr><th>Test Name</th><th>Date</th><th>Physics</th><th>Chemistry</th><th>Biology</th><th>Total /720</th><th>Δ vs Prev</th><th>Accuracy</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+    window.print();
+  }
+
+  // --- EVENT LISTENERS ---
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      ui.activeTab = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === ui.activeTab));
+      renderAll();
+    });
+  });
+
+  document.getElementById("testSelect").addEventListener("change", e => {
+    state.activeTestId = e.target.value;
+    saveState(); renderAll();
+  });
+
+  ["metaName", "metaDate", "metaTarget", "metaTime"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+      const t = getActiveTest();
+      t.name = document.getElementById("metaName").value;
+      t.date = document.getElementById("metaDate").value;
+      t.target = Number(document.getElementById("metaTarget").value) || 0;
+      t.timeTaken = Number(document.getElementById("metaTime").value) || 180;
+      saveState(); renderTestDropdown(); renderTab1();
+    });
+  });
+
+  // New Test Modal
+  document.getElementById("btnNewTest").addEventListener("click", () => {
+    document.getElementById("ntName").value = `NEET Mock #${state.tests.length + 1}`;
+    document.getElementById("ntDate").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("newTestModal").classList.add("open");
+  });
+  document.getElementById("btnCancelNewTest").addEventListener("click", () => {
+    document.getElementById("newTestModal").classList.remove("open");
+  });
+  document.getElementById("btnConfirmNewTest").addEventListener("click", () => {
+    const t = createTest(document.getElementById("ntName").value.trim(), document.getElementById("ntDate").value, document.getElementById("ntTarget").value);
+    state.tests.push(t);
+    state.activeTestId = t.id;
+    saveState();
+    document.getElementById("newTestModal").classList.remove("open");
+    renderAll();
+    showToast("New test created!");
+  });
+
+  document.getElementById("btnDeleteTest").addEventListener("click", () => {
+    if (state.tests.length <= 1) { showToast("At least 1 test must remain."); return; }
+    state.tests = state.tests.filter(t => t.id !== state.activeTestId);
+    state.activeTestId = state.tests[0].id;
+    saveState(); renderAll(); showToast("Test deleted.");
+  });
+
+  // Demo sample data loader (so user can test all deep checkboxes & charts immediately)
+  document.getElementById("btnLoadSample").addEventListener("click", () => {
+    const t = getActiveTest();
+    for (let i = 1; i <= 180; i++) {
+      const q = t.questions[i];
+      if (i % 9 === 0) q.status = "wrong";
+      else if (i % 17 === 0) q.status = "skipped";
+      else q.status = "right";
+    }
+    const sampleTags = [
+      [9, ["c_formula", "e_arith"], ["d_num", "d_timesink", "d_repeat"], ["f_sheet", "f_spaced"], "50-50 Guess", "> 90s (Sink)", "Instant Fix (+5 easy)", "Electrostatics", "Missed 1/2 CV^2 dielectric factor", true],
+      [18, ["r_unit", "e_conv"], ["d_exp_fmt", "d_rough_ok"], ["f_calc", "f_redo"], "100% Sure", "30–60s", "Instant Fix (+5 easy)", "Optics", "Used cm instead of m for power", true],
+      [54, ["c_ncert", "r_not"], ["d_stmt_fmt", "d_trapword"], ["f_ncert", "f_redlist"], "100% Sure", "30–60s", "Needs 1 Revision", "Chemical Bonding", "Missed 'INCORRECT' in statement", true],
+      [99, ["r_ar"], ["d_ar_fmt", "d_5050", "d_innotes"], ["f_ar", "f_spaced"], "50-50 Guess", "60–90s", "Needs 1 Revision", "Biomolecules", "Both true but R didn't explain A", true],
+      [126, ["p_guess"], ["d_skip_ev", "d_fatigue"], ["f_elim"], "Pure Guess", "< 30s", "Full Chapter Re-Study", "Plant Kingdom", "Guessed blindly in last 20 mins", false]
+    ];
+    sampleTags.forEach(([num, m, d, f, conf, tb, rec, ch, note, nb]) => {
+      const q = t.questions[num];
+      q.status = "wrong"; q.mistakes = m; q.deepTags = d; q.fixes = f;
+      q.confidence = conf; q.timeBucket = tb; q.recoverability = rec;
+      q.chapter = ch; q.note = note; q.notebook = nb;
+    });
+    saveState(); renderAll(); showToast("Sample mock & deep tags loaded!");
+  });
+
+  // Tab 2 OMR Events
+  document.querySelectorAll("[data-omr-mode]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      ui.omrMode = btn.dataset.omrMode;
+      document.querySelectorAll("[data-omr-mode]").forEach(b => b.classList.toggle("active", b === btn));
+    });
+  });
+  document.querySelectorAll("[data-omr-filter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      ui.omrFilter = btn.dataset.omrFilter;
+      document.querySelectorAll("[data-omr-filter]").forEach(b => b.classList.toggle("active", b === btn));
+      renderTab2();
+    });
+  });
+  document.getElementById("omrQuadrants").addEventListener("click", e => {
+    const bulk = e.target.closest("[data-bulk-start]");
+    if (bulk) {
+      const t = getActiveTest();
+      const s = Number(bulk.dataset.bulkStart), en = Number(bulk.dataset.bulkEnd), st = bulk.dataset.bulkSt;
+      for (let i = s; i <= en; i++) t.questions[i].status = st;
+      saveState(); renderAll(); showToast(`Updated Q${s}–${en} → ${st}`);
+      return;
+    }
+    const cell = e.target.closest(".q-cell");
+    if (!cell) return;
+    const num = Number(cell.dataset.q);
+    const t = getActiveTest(), q = t.questions[num];
+    if (ui.omrMode === "open") {
+      ui.activeQ = num;
+      ui.t3StatusFilter = "all";
+      document.querySelector('[data-tab="tab3"]').click();
+      return;
+    }
+    if (ui.omrMode === "cycle") {
+      const order = ["unattempted", "right", "wrong", "skipped"];
+      q.status = order[(order.indexOf(q.status) + 1) % order.length];
+    } else {
+      q.status = ui.omrMode;
+    }
+    saveState(); renderTab1(); renderTab2();
+  });
+
+  // Tab 3 Question Analysis Events
+  document.getElementById("t3SubjFilter").addEventListener("change", e => { ui.t3SubjFilter = e.target.value; renderTab3(); });
+  document.getElementById("t3StatusFilter").addEventListener("change", e => { ui.t3StatusFilter = e.target.value; renderTab3(); });
+  document.getElementById("t3Picker").addEventListener("click", e => {
+    const b = e.target.closest("[data-pick]");
+    if (b) { ui.activeQ = Number(b.dataset.pick); renderTab3(); }
+  });
+  document.getElementById("btnPrevQ").addEventListener("click", () => {
+    const list = getFilteredQList(getActiveTest());
+    const idx = list.indexOf(ui.activeQ);
+    if (idx > 0) { ui.activeQ = list[idx - 1]; renderTab3(); }
+  });
+  document.getElementById("btnNextQ").addEventListener("click", () => {
+    const list = getFilteredQList(getActiveTest());
+    const idx = list.indexOf(ui.activeQ);
+    if (idx >= 0 && idx < list.length - 1) { ui.activeQ = list[idx + 1]; renderTab3(); }
+  });
+  document.getElementById("btnNextPending").addEventListener("click", () => {
+    const t = getActiveTest();
+    for (let offset = 1; offset <= 180; offset++) {
+      const num = ((ui.activeQ - 1 + offset) % 180) + 1;
+      const q = t.questions[num];
+      if ((q.status === "wrong" || q.status === "skipped") && !isAnalysed(q)) {
+        ui.activeQ = num; renderTab3(); return;
+      }
+    }
+    showToast("All wrong/skipped questions are analysed!");
+  });
+
+  document.getElementById("t3StatusPills").addEventListener("click", e => {
+    const b = e.target.closest("[data-qst]");
+    if (!b) return;
+    getActiveTest().questions[ui.activeQ].status = b.dataset.qst;
+    saveState(); renderAll();
+  });
+
+  document.getElementById("btnToggleNotebook").addEventListener("click", () => {
+    const q = getActiveTest().questions[ui.activeQ];
+    q.notebook = !q.notebook;
+    saveState(); renderTab3(); renderTab5();
+  });
+
+  document.getElementById("btnClearQ").addEventListener("click", () => {
+    const q = getActiveTest().questions[ui.activeQ];
+    q.mistakes = []; q.deepTags = []; q.fixes = [];
+    q.confidence = ""; q.timeBucket = ""; q.recoverability = "";
+    q.chapter = ""; q.note = ""; q.notebook = false;
+    saveState(); renderAll(); showToast(`Cleared Q${q.q} tags.`);
+  });
+
+  ["t3ConfPills", "t3TimePills", "t3RecovPills"].forEach(id => {
+    document.getElementById(id).addEventListener("click", e => {
+      const b = e.target.closest("[data-meta-k]");
+      if (!b) return;
+      const q = getActiveTest().questions[ui.activeQ];
+      const k = b.dataset.metaK, v = b.dataset.metaV;
+      q[k] = q[k] === v ? "" : v;
+      saveState(); renderTab3(); renderTab4(); renderTab5();
+    });
+  });
+
+  document.getElementById("t3Chapter").addEventListener("input", e => {
+    getActiveTest().questions[ui.activeQ].chapter = e.target.value;
+    saveState();
+  });
+  document.getElementById("t3Note").addEventListener("input", e => {
+    getActiveTest().questions[ui.activeQ].note = e.target.value;
+    saveState();
+  });
+
+  ["t3CoreGroups", "t3DeepGroups", "t3FixGroup"].forEach(id => {
+    document.getElementById(id).addEventListener("change", e => {
+      const cb = e.target.closest('input[type="checkbox"]');
+      if (!cb) return;
+      const q = getActiveTest().questions[ui.activeQ];
+      const arr = q[cb.dataset.chkType];
+      if (cb.checked) { if (!arr.includes(cb.value)) arr.push(cb.value); }
+      else { const idx = arr.indexOf(cb.value); if (idx >= 0) arr.splice(idx, 1); }
+      saveState(); renderTab1(); renderTab2(); renderTab3(); renderTab4(); renderTab5();
+    });
+  });
+
+  document.getElementById("t3LogBody").addEventListener("click", e => {
+    const tr = e.target.closest("[data-jump-q]");
+    if (tr) { ui.activeQ = Number(tr.dataset.jumpQ); renderTab3(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  });
+
+  // Tab 4 Events
+  document.querySelectorAll("[data-t4-scope]").forEach(b => {
+    b.addEventListener("click", () => { ui.t4Scope = b.dataset.t4Scope; renderTab4(); });
+  });
+  document.getElementById("t4ExamRules").addEventListener("change", e => {
+    const cb = e.target.closest("[data-exam-rule]");
+    if (!cb) return;
+    state.examRules[cb.dataset.examRule] = cb.checked;
+    saveState(); renderTab4();
+  });
+
+  // Tab 5 Events
+  document.getElementById("cmpTestA").addEventListener("change", renderHeadToHead);
+  document.getElementById("cmpTestB").addEventListener("change", renderHeadToHead);
+  document.getElementById("t5Simulator").addEventListener("input", e => {
+    if (e.target.id === "slSilly") ui.simSillyPct = Number(e.target.value);
+    if (e.target.id === "slGuess") ui.simGuessPct = Number(e.target.value);
+    renderTab5();
+  });
+  document.getElementById("t5SpacedBody").addEventListener("change", e => {
+    const cb = e.target.closest("[data-sp-tid]");
+    if (!cb) return;
+    const t = state.tests.find(x => x.id === cb.dataset.spTid);
+    if (t) {
+      t.questions[Number(cb.dataset.spQ)].spaced[cb.dataset.spDay] = cb.checked;
+      saveState();
+    }
+  });
+
+  // Export / Import / Print
+  document.getElementById("btnExportJSON").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `neet_test_analysis_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    showToast("JSON Backup downloaded!");
+  });
+
+  document.getElementById("btnImportJSON").addEventListener("click", () => {
+    document.getElementById("importFileInput").click();
+  });
+  document.getElementById("importFileInput").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = normalizeState(JSON.parse(reader.result));
+        if (!imported) throw new Error("Invalid format");
+        state = imported;
+        saveState(); renderAll(); showToast("Backup restored successfully!");
+      } catch (_) {
+        showToast("Invalid JSON backup file.");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("btnExportCSV").addEventListener("click", () => {
+    const t = getActiveTest();
+    const lines = [["Q#","Subject","Status","Confidence","Time","Recoverability","Chapter","Core_Mistakes","Deep_Forensic_Tags","Fixes","Notebook","Note"].join(",")];
+    for (let i = 1; i <= 180; i++) {
+      const q = t.questions[i];
+      const row = [
+        q.q, getSubject(q.q), q.status, q.confidence, q.timeBucket, q.recoverability,
+        q.chapter, q.mistakes.map(id => ALL_TAG_MAP[id]?.label || id).join(" | "),
+        q.deepTags.map(id => ALL_TAG_MAP[id]?.label || id).join(" | "),
+        q.fixes.map(id => FIX_MAP[id] || id).join(" | "),
+        q.notebook ? "Yes" : "No", q.note
+      ].map(v => `"${String(v || "").replace(/"/g, '""')}"`);
+      lines.push(row.join(","));
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${t.name.replace(/[^a-z0-9]+/gi, "_")}_analysis.csv`;
+    a.click();
+    showToast("CSV exported!");
+  });
+
+  document.getElementById("btnPrintCurrent").addEventListener("click", () => triggerPrint("current"));
+  document.getElementById("btnPrintAll").addEventListener("click", () => triggerPrint("all"));
+
+  // Initial render
+  renderAll();
+})();
+</script>
+</body>
+</html>
