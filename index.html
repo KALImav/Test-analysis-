@@ -235,9 +235,43 @@ button { cursor: pointer; background: none; border: none; }
   font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.45px;
   margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
 }
-.chk-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 6px;
+.topbar-row, .tabbar, .container { max-width: 1400px; }
+.analysis-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+  gap: 12px;
+  align-items: start;
 }
+.analysis-log-card {
+  position: sticky;
+  top: 68px;
+  max-height: calc(100vh - 84px);
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+.analysis-log-card .tbl-wrap {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+.analysis-log-card .data-tbl th,
+.analysis-log-card .data-tbl td {
+  padding: 6px 7px;
+  font-size: 11.5px;
+}
+.log-row-active {
+  background: var(--blue-bg) !important;
+  box-shadow: inset 3px 0 0 var(--blue);
+}
+@media (max-width: 860px) {
+  .analysis-split { grid-template-columns: 1fr; }
+  .analysis-log-card { position: static; max-height: 460px; }
+}
+.chk-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px;
+}
+
 .chk-item {
   display: flex; align-items: flex-start; gap: 8px;
   padding: 7px 9px; border-radius: 7px;
@@ -433,7 +467,8 @@ table.data-tbl tr:hover td { background: rgba(255,255,255,0.02); }
 
   <!-- TAB 3: QUESTION ANALYSIS (DEEP) -->
   <section id="tab3" class="tab-panel">
-    <div class="card">
+    <div class="analysis-split">
+    <div class="card" style="margin-bottom:0;">
       <div class="card-title">
         <span id="t3HeaderTitle">Question #1 — Physics</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
@@ -516,27 +551,25 @@ table.data-tbl tr:hover td { background: rgba(255,255,255,0.02); }
       </div>
       <div id="t3FixGroup"></div>
     </div>
-
-    <!-- Analysed & Pending Log -->
-    <div class="card">
+        <!-- Analysed & Pending Log (Right Column) -->
+    <div class="card analysis-log-card">
       <div class="card-title">
-        <span>Analysed &amp; Pending Question Log</span>
-        <span class="card-sub">Click any row to jump directly to that question</span>
+        <span>Analysed &amp; Pending Log</span>
+        <span class="card-sub">Tap row to open</span>
       </div>
       <div class="tbl-wrap">
         <table class="data-tbl">
           <thead>
             <tr>
-              <th>Q#</th><th>Subject</th><th>Status</th><th>Chapter / Note</th>
-              <th>Core + Deep Mistake Tags</th><th>Confidence / Time</th><th>Fix / Notebook</th>
+              <th>Q#</th><th>Status</th><th>Mistake Tags &amp; Chapter</th><th>Fix / Meta</th>
             </tr>
           </thead>
           <tbody id="t3LogBody"></tbody>
         </table>
       </div>
     </div>
+    </div>
   </section>
-
   <!-- TAB 4: SIMPLE MISTAKE ANALYSER -->
   <section id="tab4" class="tab-panel">
     <div class="card">
@@ -1186,23 +1219,28 @@ table.data-tbl tr:hover td { background: rgba(255,255,255,0.02); }
       const it = test.questions[i];
       if (it.status === "wrong" || it.status === "skipped" || isAnalysed(it)) logRows.push(it);
     }
-    document.getElementById("t3LogBody").innerHTML = logRows.length
+        document.getElementById("t3LogBody").innerHTML = logRows.length
       ? logRows.map(it => {
           const tags = [...it.mistakes, ...it.deepTags].map(id => ALL_TAG_MAP[id]?.label || id);
           const badgeCls = it.status === "wrong" ? "b-red" : it.status === "right" ? "b-green" : "b-amber";
+          const isCur = it.q === ui.selectedQ;
+          const metaLine = [it.confidence, it.timeBucket].filter(Boolean).join(" · ");
           return `
-            <tr data-jump-q="${it.q}" style="cursor:pointer;">
-              <td><strong>Q${it.q}</strong></td>
-              <td>${getSubject(it.q)}</td>
+            <tr data-jump-q="${it.q}" class="${isCur ? "log-row-active" : ""}" style="cursor:pointer;">
+              <td style="white-space:nowrap;"><strong>Q${it.q}</strong><div style="font-size:10px;color:var(--muted);">${getSubject(it.q).slice(0,4)}</div></td>
               <td><span class="badge ${badgeCls}">${it.status}</span></td>
-              <td>${esc(it.chapter || "—")}${it.note ? `<div style="font-size:11px;color:var(--muted);">${esc(it.note)}</div>` : ""}</td>
-              <td style="font-size:11.5px;">${tags.length ? esc(tags.slice(0, 3).join(" · ")) + (tags.length > 3 ? ` +${tags.length - 3}` : "") : '<span style="color:var(--amber);">Pending review</span>'}</td>
-              <td style="font-size:11.5px;color:var(--muted);">${esc(it.confidence || "—")} / ${esc(it.timeBucket || "—")}</td>
-              <td>${it.notebook ? '<span class="badge b-purple">★ Notebook</span>' : (it.fixes.length ? `<span class="badge b-green">${it.fixes.length} fix</span>` : "—")}</td>
+              <td>
+                <div style="font-size:11.5px;">${tags.length ? esc(tags.slice(0, 2).join(" · ")) + (tags.length > 2 ? ` +${tags.length - 2}` : "") : '<span style="color:var(--amber);">Pending</span>'}</div>
+                ${it.chapter ? `<div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${esc(it.chapter)}</div>` : ""}
+              </td>
+              <td style="white-space:nowrap;">
+                ${it.notebook ? '<span class="badge b-purple">★ NB</span> ' : ""}${it.fixes.length ? `<span class="badge b-green">${it.fixes.length} fix</span>` : (!it.notebook ? '<span style="color:var(--dim);">—</span>' : "")}
+                ${metaLine ? `<div style="font-size:10px;color:var(--muted);margin-top:2px;">${esc(metaLine)}</div>` : ""}
+              </td>
             </tr>
           `;
         }).join("")
-      : `<tr><td colspan="7" style="text-align:center;color:var(--dim);padding:14px;">Mark Wrong or Skipped questions in Tab 2 (180 OMR Grid) or tag any question above to build your analysis log.</td></tr>`;
+      : `<tr><td colspan="4" style="text-align:center;color:var(--dim);padding:14px;">Mark Wrong or Skipped questions in Tab 2 (180 OMR Grid) or tag any question on the left to build your analysis log.</td></tr>`;
   }
 
   function renderTab4() {
