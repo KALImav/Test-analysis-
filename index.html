@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#000000">
 <title>NEET Test Analysis Pro — Deep Mistake &amp; OMR Analyser</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  
 <style>
 :root {
   --bg: #000000;
@@ -1918,7 +1923,13 @@ table.data-tbl tr:hover td { background: rgba(255,255,255,0.02); }
   document.getElementById("btnPrintAll").addEventListener("click", () => triggerPrint("all"));
 
   // Initial render
+    // Initial render
   renderAll();
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
 })();
 </script>
 </body>
